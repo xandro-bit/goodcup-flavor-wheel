@@ -301,10 +301,15 @@
     cherry:'Anatomy of a Coffee Cherry · Good Cup Academy'
   };
 
+  var heroVid = document.querySelector('.hero-media video');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   // respect reduced-motion for the looping hero animation
-  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches){
-    var hv = document.querySelector('.hero-media video');
-    if(hv){ hv.removeAttribute('autoplay'); hv.removeAttribute('loop'); try{ hv.pause(); }catch(e){} }
+  if(reduceMotion && heroVid){ heroVid.removeAttribute('autoplay'); heroVid.removeAttribute('loop'); try{ heroVid.pause(); }catch(e){} }
+  // pause the hero animation while it is hidden behind a lesson (saves battery/decoder)
+  function tuneHeroVideo(name){
+    if(!heroVid || reduceMotion) return;
+    if(name==='home'){ var p=heroVid.play(); if(p&&p.catch) p.catch(function(){}); }
+    else { try{ heroVid.pause(); }catch(e){} }
   }
 
   function activate(name){
@@ -325,6 +330,7 @@
     });
     // on home no tab is selected — keep the first tab reachable by keyboard
     if(name === 'home'){ tabs.forEach(function(t,i){ t.tabIndex = i === 0 ? 0 : -1; }); views.home.scrollTop = 0; }
+    tuneHeroVideo(name);
     document.title = titles[name] || titles.home;
   }
 

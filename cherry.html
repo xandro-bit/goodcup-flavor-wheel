@@ -13,7 +13,7 @@
 <style>
   :root{
     --robusta:#46362B; --robusta-soft:#6B5647; --crema:#EDE9E4; --card:#F5F2ED; --paper:#FBF9F6;
-    --cashew:#D1C8C1; --muted:#7A6A5D; --caramel:#B5702F; --coral:#F28778;
+    --cashew:#D1C8C1; --muted:#6F5E51; --caramel:#B5702F; --caramel-ink:#8A4E1E; --coral:#F28778;
     --line:rgba(70,54,43,.14);
     --skin:#B22B1C; --pulp:#D46A5A; --mucilage:#E7B278; --parchment:#D8C4A2; --silverskin:#EDE3D3; --seed:#4E8A57;
     --shadow:0 18px 50px -20px rgba(70,54,43,.5);
@@ -24,6 +24,7 @@
     margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--robusta);
     background:var(--crema);line-height:1.6;overflow-x:hidden;
   }
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
   /* scroll progress */
   #bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--caramel);z-index:100;transition:width .1s linear}
@@ -32,26 +33,24 @@
   .back{
     position:fixed;top:calc(.7rem + env(safe-area-inset-top));left:calc(.8rem + env(safe-area-inset-left));z-index:90;
     display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--robusta);
-    font-size:.74rem;font-weight:600;letter-spacing:.02em;
-    background:rgba(245,242,237,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    padding:.4rem .7rem;border-radius:999px;border:1px solid var(--line);
+    font-size:.74rem;font-weight:600;letter-spacing:.02em;min-height:44px;
+    background:rgba(245,242,237,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    padding:.4rem .9rem;border-radius:999px;border:1px solid var(--line);
   }
   .back svg{width:12px;height:12px}
   .back .mk{width:16px;height:16px}
 
-  /* ---------- hero (scrubbed video) ---------- */
-  .hero{position:relative;height:260vh}
-  .hero-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
-    display:grid;place-items:center;background:var(--crema)}
-  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--crema)}
-  .hero-copy{position:relative;z-index:2;text-align:center;padding:0 1.2rem;
-    max-width:20ch;margin-top:38vh}
-  .hero .eyebrow{font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--caramel);font-weight:700}
+  /* ---------- hero (scroll-scrubbed frame sequence) ---------- */
+  .hero{position:relative;height:280vh}
+  .hero-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--crema)}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero-copy{position:absolute;z-index:2;text-align:center;padding:0 1.2rem;
+    left:0;right:0;top:calc(9svh + env(safe-area-inset-top));margin:0 auto;max-width:22ch}
+  .hero .eyebrow{font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--caramel-ink);font-weight:700}
   .hero h1{font-family:"Playfair Display",serif;font-weight:600;
-    font-size:clamp(2.4rem,9vw,5rem);line-height:1;letter-spacing:-.02em;margin:.5rem 0 0;
-    text-shadow:0 1px 20px rgba(237,233,228,.75)}
+    font-size:clamp(2.2rem,8vw,4.4rem);line-height:1;letter-spacing:-.02em;margin:.5rem 0 0}
   .scrollcue{position:absolute;left:50%;bottom:calc(2rem + env(safe-area-inset-bottom));transform:translateX(-50%);
-    z-index:2;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+    z-index:2;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--robusta-soft);
     display:flex;flex-direction:column;align-items:center;gap:.4rem}
   .scrollcue svg{width:16px;height:16px;animation:bob 1.8s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
@@ -59,7 +58,7 @@
   /* ---------- prose ---------- */
   .prose{max-width:44ch;margin:0 auto;padding:clamp(3.5rem,12vw,8rem) 1.4rem}
   .prose.center{text-align:center}
-  .prose .kick{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--caramel);font-weight:700;margin-bottom:1rem}
+  .prose .kick{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--caramel-ink);font-weight:700;margin-bottom:1rem}
   .prose p{font-size:clamp(1.15rem,3.2vw,1.5rem);line-height:1.5;font-weight:400;color:var(--robusta)}
   .prose p + p{margin-top:1rem}
   .prose em{font-style:italic}
@@ -71,9 +70,9 @@
     padding:calc(3rem + env(safe-area-inset-top)) 1.2rem calc(1.5rem + env(safe-area-inset-bottom))}
   .stage{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,3.5rem);
     width:100%;max-width:920px;flex:1;min-height:0}
-  .cherry-wrap{flex:none;width:min(46vh,380px);max-width:100%}
+  .cherry-wrap{flex:none;width:min(46svh,380px);max-width:100%}
   .cherry-wrap svg{width:100%;height:auto;display:block;filter:drop-shadow(0 20px 40px rgba(70,54,43,.28))}
-  .ring{fill:none;transition:opacity .45s ease,stroke-width .45s ease}
+  .ring{fill:none;transition:opacity .45s ease}
   .seedgrp{transition:opacity .45s ease}
   .dim{opacity:.2}
 
@@ -81,9 +80,9 @@
   .caption .idx{font-family:"Playfair Display",serif;font-size:.9rem;color:var(--muted);font-weight:500;letter-spacing:.05em}
   .caption .layer{display:flex;align-items:center;gap:.55rem;margin:.35rem 0 .1rem}
   .caption .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-  .caption h2{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(1.6rem,4.5vw,2.4rem);
+  .caption h3{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(1.6rem,4.5vw,2.4rem);
     letter-spacing:-.01em;margin:0;line-height:1.05}
-  .caption .sci{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--caramel);font-weight:700;margin:.5rem 0 .6rem}
+  .caption .sci{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--caramel-ink);font-weight:700;margin:.5rem 0 .6rem}
   .caption p{font-size:clamp(1rem,2.6vw,1.18rem);line-height:1.55;color:var(--robusta-soft);margin:0}
   .capfade{animation:cap .5s ease}
   @keyframes cap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -93,8 +92,8 @@
   .dots i.on{background:var(--robusta);transform:scale(1.35)}
 
   .anatomy-title{text-align:center;flex:none}
-  .anatomy-title .kick{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--caramel);font-weight:700}
-  .anatomy-title h3{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(1.1rem,3vw,1.4rem);margin:.2rem 0 0}
+  .anatomy-title .kick{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--caramel-ink);font-weight:700}
+  .anatomy-title h2{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(1.1rem,3vw,1.4rem);margin:.2rem 0 0}
 
   /* ---------- closing / footer ---------- */
   .closing{background:var(--robusta);color:var(--crema);padding:clamp(4rem,12vw,8rem) 1.4rem}
@@ -107,13 +106,32 @@
     padding:0 1.4rem calc(3rem + env(safe-area-inset-bottom));font-size:.74rem;line-height:1.6}
   footer .rule{width:40px;height:1px;background:rgba(237,233,228,.25);margin:0 auto 1.4rem}
   footer b{color:var(--crema);font-weight:600}
-  footer a{color:var(--crema);text-decoration:none;border-bottom:1px solid rgba(237,233,228,.4)}
+  footer a{color:var(--crema);text-decoration:none;border-bottom:1px solid rgba(237,233,228,.4);
+    display:inline-block;min-height:44px;line-height:44px}
 
-  @media(max-width:720px){
+  @media(max-width:720px) and (orientation:portrait){
     .stage{flex-direction:column;gap:1rem}
-    .cherry-wrap{width:min(38vh,300px)}
+    .cherry-wrap{width:min(40svh,300px)}
     .caption{text-align:center;max-width:36ch}
     .caption .layer{justify-content:center}
+  }
+  /* small portrait phones: shrink so title + cherry + caption + dots all fit the pinned pane */
+  @media(max-width:720px) and (orientation:portrait) and (max-height:720px){
+    .cherry-wrap{width:min(30svh,240px)}
+    .caption h3{font-size:1.35rem}
+    .caption p{font-size:.92rem}
+    .anatomy-sticky{gap:.6rem;padding-top:calc(2rem + env(safe-area-inset-top))}
+  }
+  /* short / landscape viewports: keep the row, drop the section header, shrink */
+  @media(max-height:540px){
+    .anatomy-title{display:none}
+    .anatomy-sticky{gap:.6rem;padding:calc(1rem + env(safe-area-inset-top)) 1rem calc(.8rem + env(safe-area-inset-bottom))}
+    .stage{flex-direction:row}
+    .cherry-wrap{width:min(70svh,190px)}
+    .caption{text-align:left}
+    .caption .layer{justify-content:flex-start}
+    .caption h3{font-size:1.3rem}
+    .caption p{font-size:.9rem}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -134,7 +152,7 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-sticky">
-    <video id="cherryVid" src="media/coffee-cherry.mp4" muted playsinline preload="auto" aria-label="A single coffee cherry slowly turning"></video>
+    <canvas id="cherryCanvas" role="img" aria-label="A single coffee cherry that separates, layer by layer, into skin, pulp, mucilage, parchment, silverskin and two green coffee beans as you scroll"></canvas>
     <div class="hero-copy">
       <div class="eyebrow">Good Cup Coffee Academy</div>
       <h1>Anatomy of a Coffee Cherry</h1>
@@ -157,7 +175,7 @@
   <div class="anatomy-sticky">
     <div class="anatomy-title">
       <div class="kick">Outside in</div>
-      <h3>Six layers to the seed</h3>
+      <h2>Six layers to the seed</h2>
     </div>
     <div class="stage">
       <div class="cherry-wrap">
@@ -175,14 +193,25 @@
           </g>
         </svg>
       </div>
-      <div class="caption" id="cap" aria-live="polite">
+      <div class="caption" id="cap" aria-hidden="true">
         <div class="idx"><span id="capNum">01</span> / 06</div>
-        <div class="layer"><span class="dot" id="capDot"></span><h2 id="capName">Skin</h2></div>
+        <div class="layer"><span class="dot" id="capDot"></span><h3 id="capName">Skin</h3></div>
         <div class="sci" id="capSci">Exocarp</div>
-        <p id="capText"></p>
+        <p id="capText">The glossy outer skin. It shifts from green to yellow to a deep red as the fruit ripens — the picker&rsquo;s signal that the sugars within have peaked.</p>
       </div>
     </div>
     <div class="dots" id="dots" aria-hidden="true"></div>
+
+    <!-- Full lesson, always in the DOM for assistive tech and no-JS readers.
+         The visual caption above is a scroll-driven view of this same content. -->
+    <ol class="sr-only" id="layerList">
+      <li><strong>Skin</strong> (Exocarp). The glossy outer skin. It shifts from green to yellow to a deep red as the fruit ripens — the picker&rsquo;s signal that the sugars within have peaked.</li>
+      <li><strong>Pulp</strong> (Mesocarp). Beneath the skin, a thin layer of sweet, juicy fruit. Its sugars feed the fermentation of processing and quietly shape the cup&rsquo;s sweetness and acidity.</li>
+      <li><strong>Mucilage</strong> (Pectin layer). A sticky, sugar-rich gel clinging to the seed. Whether it is washed off, left on, or partly dried is what defines washed, honey and natural coffees.</li>
+      <li><strong>Parchment</strong> (Endocarp, or pergamino). A crisp, papery hull that wraps and protects the seed as it dries. It is milled away only once the coffee is stable — the moment green coffee is revealed.</li>
+      <li><strong>Silverskin</strong> (Testa). A whisper-thin membrane hugging the bean, tucked into its centre crease. In the roaster it loosens and flakes away as chaff.</li>
+      <li><strong>The Seeds</strong> (Endosperm, the green bean). At the centre, usually two seeds lie flat face to face — the green coffee we roast. When only one forms and grows round, we call it a peaberry.</li>
+    </ol>
   </div>
 </section>
 
@@ -204,106 +233,125 @@
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 
+  // ------- anatomy layer data (mirrors the always-present #layerList) -------
   var LAYERS = [
-    { name:'Skin',        sci:'Exocarp',                var:'--skin',
+    { name:'Skin',       sci:'Exocarp',                     v:'--skin',
       text:'The glossy outer skin. It shifts from green to yellow to a deep red as the fruit ripens — the picker’s signal that the sugars within have peaked.' },
-    { name:'Pulp',        sci:'Mesocarp',               var:'--pulp',
+    { name:'Pulp',       sci:'Mesocarp',                    v:'--pulp',
       text:'Beneath the skin, a thin layer of sweet, juicy fruit. Its sugars feed the fermentation of processing and quietly shape the cup’s sweetness and acidity.' },
-    { name:'Mucilage',    sci:'Pectin layer',           var:'--mucilage',
+    { name:'Mucilage',   sci:'Pectin layer',                v:'--mucilage',
       text:'A sticky, sugar-rich gel clinging to the seed. Whether it is washed off, left on, or partly dried is what defines washed, honey and natural coffees.' },
-    { name:'Parchment',   sci:'Endocarp · pergamino', var:'--parchment',
+    { name:'Parchment',  sci:'Endocarp · pergamino',   v:'--parchment',
       text:'A crisp, papery hull that wraps and protects the seed as it dries. It is milled away only once the coffee is stable — the moment green coffee is revealed.' },
-    { name:'Silverskin',  sci:'Testa',                  var:'--silverskin',
+    { name:'Silverskin', sci:'Testa',                       v:'--silverskin',
       text:'A whisper-thin membrane hugging the bean, tucked into its centre crease. In the roaster it loosens and flakes away as chaff.' },
-    { name:'The Seeds',   sci:'Endosperm · the green bean', var:'--seed',
+    { name:'The Seeds',  sci:'Endosperm · the green bean', v:'--seed',
       text:'At the centre, usually two seeds lie flat face to face — the green coffee we roast. When only one forms and grows round, we call it a peaberry.' }
   ];
   var N = LAYERS.length;
 
-  // build progress dots
   var dots = document.getElementById('dots');
   var dotEls = LAYERS.map(function(){ var i=document.createElement('i'); dots.appendChild(i); return i; });
-
   var rings = Array.prototype.slice.call(document.querySelectorAll('[data-layer]'));
-  var cap = document.getElementById('cap');
   var capNum=document.getElementById('capNum'), capName=document.getElementById('capName'),
-      capSci=document.getElementById('capSci'), capText=document.getElementById('capText'), capDot=document.getElementById('capDot');
+      capSci=document.getElementById('capSci'), capText=document.getElementById('capText'), capDot=document.getElementById('capDot'),
+      cap=document.getElementById('cap');
   var css = getComputedStyle(document.documentElement);
 
   var current = -1;
   function setLayer(i){
     if(i===current) return; current=i;
     var L=LAYERS[i];
-    capNum.textContent = String(i+1).padStart(2,'0');
+    capNum.textContent = ('0'+(i+1)).slice(-2);
     capName.textContent = L.name;
     capSci.textContent = L.sci;
     capText.textContent = L.text;
-    capDot.style.background = css.getPropertyValue(L.var).trim();
+    capDot.style.background = css.getPropertyValue(L.v).trim();
     if(!reduce){ cap.classList.remove('capfade'); void cap.offsetWidth; cap.classList.add('capfade'); }
     rings.forEach(function(el){ el.classList.toggle('dim', +el.dataset.layer !== i); });
     dotEls.forEach(function(d,k){ d.classList.toggle('on', k===i); });
   }
   setLayer(0);
 
-  // ---- video scrub ----
-  var vid = document.getElementById('cherryVid');
+  // ------- hero frame sequence (Apple-style: pre-cut frames drawn to a canvas) -------
+  var FRAMES = 81;
   var hero = document.querySelector('.hero');
+  var heroSticky = document.querySelector('.hero-sticky');
   var heroCopy = document.querySelector('.hero-copy');
   var cue = document.querySelector('.scrollcue');
-  var dur = 0, lastSeek = -1;
+  var anatomy = document.getElementById('anatomy');
+  var anSticky = document.querySelector('.anatomy-sticky');
+  var canvas = document.getElementById('cherryCanvas');
+  var cx = canvas.getContext('2d');
+  var imgs = new Array(FRAMES), curFrame = -1, loaded = 0;
 
-  vid.addEventListener('loadedmetadata', function(){ dur = vid.duration || 0; });
-  function scrub(t){
-    if(!dur) return;
-    if(Math.abs(t - lastSeek) < 0.03) return;  // avoid redundant seeks
-    lastSeek = t;
-    try { vid.currentTime = t; } catch(e){}
+  function frameSrc(i){ return 'media/cherry-frames/f-' + ('00'+(i+1)).slice(-3) + '.jpg'; }
+  function isReady(im){ return im && im.complete && im.naturalWidth > 0; }
+
+  for(var fi=0; fi<FRAMES; fi++)(function(i){
+    var im = new Image();
+    im.onload = function(){ loaded++; if(i===0){ sizeCanvas(); } };
+    im.src = frameSrc(i);
+    imgs[i] = im;
+  })(fi);
+
+  function drawFrame(fidx, force){
+    var i = clamp(Math.round(fidx), 0, FRAMES-1);
+    var j = i;
+    if(!isReady(imgs[j])){
+      var found = -1;                       // nearest loaded neighbour, so it never blanks mid-load
+      for(var d=1; d<FRAMES; d++){
+        if(j-d>=0 && isReady(imgs[j-d])){ found=j-d; break; }
+        if(j+d<FRAMES && isReady(imgs[j+d])){ found=j+d; break; }
+      }
+      if(found<0) return;
+      j = found;
+    }
+    if(j===curFrame && !force) return;
+    curFrame = j;
+    var w = canvas.clientWidth, h = canvas.clientHeight, im = imgs[j];
+    var s = Math.min(w/im.naturalWidth, h/im.naturalHeight);
+    var dw = im.naturalWidth*s, dh = im.naturalHeight*s;
+    cx.fillStyle = '#EDE9E4';
+    cx.fillRect(0,0,w,h);
+    cx.drawImage(im, (w-dw)/2, (h-dh)/2, dw, dh);
   }
 
-  if(reduce){
-    // respect reduced motion: gently loop instead of scrubbing
-    vid.loop = true;
-    var p = vid.play(); if(p && p.catch) p.catch(function(){});
-  } else {
-    // prime the decode pipeline (muted autoplay is permitted, then pause)
-    vid.addEventListener('loadeddata', function(){
-      var pr = vid.play();
-      if(pr && pr.then) pr.then(function(){ vid.pause(); try{vid.currentTime=0;}catch(e){} }).catch(function(){});
-    }, {once:true});
+  function sizeCanvas(){
+    var dpr = Math.min(window.devicePixelRatio||1, 2);
+    canvas.width = Math.round(canvas.clientWidth*dpr);
+    canvas.height = Math.round(canvas.clientHeight*dpr);
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    drawFrame(curFrame<0 ? 0 : curFrame, true);
   }
 
-  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
-
+  // ------- scroll -> update (unit-consistent: subtract the sticky pane's own height) -------
   function update(){
-    var vh = window.innerHeight;
-
     // page progress bar
-    var docH = document.documentElement.scrollHeight - vh;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
     document.getElementById('bar').style.width = (docH>0 ? clamp(window.scrollY/docH,0,1)*100 : 0) + '%';
 
-    // hero scrub + title fade
-    var hr = hero.getBoundingClientRect();
-    var hTotal = hero.offsetHeight - vh;
-    var hp = clamp(-hr.top / (hTotal||1), 0, 1);
-    if(!reduce){ scrub(hp * dur); }
+    // hero: scrub the frame sequence + fade/parallax the title
+    var hTotal = hero.offsetHeight - heroSticky.offsetHeight;
+    var hp = clamp(-hero.getBoundingClientRect().top / (hTotal||1), 0, 1);
+    if(!reduce) drawFrame(hp * (FRAMES-1));
     heroCopy.style.opacity = clamp(1 - hp*1.6, 0, 1);
-    heroCopy.style.transform = 'translateY(' + (-hp*40) + 'px)';
+    if(!reduce) heroCopy.style.transform = 'translateY(' + (-hp*40) + 'px)';
     cue.style.opacity = clamp(1 - hp*4, 0, 1);
 
-    // anatomy active layer
-    var an = document.getElementById('anatomy');
-    var ar = an.getBoundingClientRect();
-    var aTotal = an.offsetHeight - vh;
-    var ap = clamp(-ar.top / (aTotal||1), 0, 1);
-    var idx = clamp(Math.floor(ap * N), 0, N-1);
-    setLayer(idx);
+    // anatomy: active layer
+    var aTotal = anatomy.offsetHeight - anSticky.offsetHeight;
+    var ap = clamp(-anatomy.getBoundingClientRect().top / (aTotal||1), 0, 1);
+    setLayer(clamp(Math.floor(ap * N), 0, N-1));
   }
 
   var ticking=false;
   function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; update(); }); } }
   window.addEventListener('scroll', onScroll, {passive:true});
-  window.addEventListener('resize', onScroll, {passive:true});
+  window.addEventListener('resize', function(){ sizeCanvas(); update(); }, {passive:true});
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) update(); });
   update();
 })();
 </script>
