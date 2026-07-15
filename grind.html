@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grind Size &amp; Extraction — Good Cup Coffee Academy</title>
+<style>
+  :root{
+    --robusta:#46362B;
+    --robusta-soft:#6B5647;
+    --crema:#EDE9E4;
+    --paper:#FBF9F6;
+    --line:#D9D0C6;
+    --shell:#C8A48B;
+    --core:#46362B;
+    --mol-red:#D64533;
+    --mol-blue:#2F5FD0;
+    --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--sans);color:var(--robusta);background:var(--crema);line-height:1.6;padding:clamp(20px,4vw,56px)}
+  .wrap{max-width:920px;margin:0 auto}
+
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--robusta-soft);margin-bottom:14px}
+  h1{font-size:clamp(30px,6vw,52px);font-weight:800;line-height:1.04;letter-spacing:-.02em;margin-bottom:16px}
+  .thesis{font-size:clamp(16px,2.4vw,20px);color:var(--robusta-soft);max-width:62ch;margin-bottom:clamp(28px,5vw,48px)}
+  .headmark{width:44px;height:44px;margin-bottom:18px}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);margin-bottom:28px}
+
+  .chartbox{position:relative;width:100%}
+  canvas{display:block;width:100%;height:auto;touch-action:none;border-radius:12px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px 20px;margin-top:16px;font-size:13px;font-weight:600}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .legend .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .legend .ring{width:15px;height:15px;border-radius:50%;border:1.5px dashed var(--robusta-soft);display:inline-block}
+  .legend .dots{display:inline-flex;gap:3px}
+  .legend .dots i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+  .control{display:flex;align-items:center;gap:14px;margin-top:22px}
+  .play{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--robusta);background:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .play:hover{background:var(--crema)}
+  .play:active{transform:scale(.96)}
+  .play svg{width:16px;height:16px;fill:var(--robusta)}
+  .control label{font-size:13px;font-weight:700;white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:6px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--robusta);border:3px solid var(--paper);cursor:grab;box-shadow:0 1px 4px rgba(70,54,43,.4)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--robusta);border:3px solid var(--paper);cursor:grab}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(200,164,139,.6)}
+  .tval{font-weight:700;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+
+  h2{font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-.01em;margin:6px 0 10px}
+  .read p{max-width:64ch;margin-bottom:14px;color:var(--robusta)}
+  .read strong{font-weight:800}
+
+  footer{display:flex;align-items:center;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+  footer .mark{width:34px;height:34px;flex:none}
+  footer .fname{font-size:13px;font-weight:700}
+  footer .ftag{font-size:12px;color:var(--robusta-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <svg class="headmark" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M12 40 a38 38 0 0 0 76 0 Z" fill="#46362B"/>
+    <path d="M26 26 a24 16 0 0 0 48 0 Z" fill="#46362B"/>
+  </svg>
+  <div class="eyebrow">Good Cup Coffee Academy · Extraction theory</div>
+  <h1>Grind size &amp; extraction</h1>
+  <p class="thesis">Water extracts flavour from the outside of a coffee particle inward. Small particles give up everything quickly; large particles keep a locked, under-extracted core no matter how long they sit. Grind size decides how much of the coffee the water can actually reach.</p>
+
+  <section class="panel">
+    <div class="chartbox">
+      <canvas id="c" role="img" aria-label="Three coffee particles labelled fine, medium and coarse by brew method. As time advances the extraction front moves inward, flavour molecules escape, the small particle fully extracts while the coarse particle keeps a locked under-extracted core."></canvas>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw" style="background:var(--shell)"></i>extracted (spent)</span>
+      <span><i class="sw" style="background:var(--core)"></i>locked core — under-extracted</span>
+      <span><i class="ring"></i>extraction front</span>
+      <span><span class="dots"><i style="background:var(--mol-red)"></i><i style="background:var(--mol-blue)"></i></span>flavour molecules</span>
+    </div>
+
+    <div class="control">
+      <button class="play" id="play" aria-label="Play simulation">
+        <svg id="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <label for="s">Time in the brew</label>
+      <input type="range" id="s" min="0" max="100" value="0" step="1" aria-label="Time in the brew">
+      <span class="tval" id="tv">0</span>
+    </div>
+  </section>
+
+  <div class="read">
+    <h2>How to read it</h2>
+    <p>Every dot is a flavour molecule. The tan zone is coffee the water has already stripped; the dark centre is the <strong>locked core</strong> that hasn't been reached yet. The dashed ring is the <strong>extraction front</strong> — the boundary moving inward as the brew goes on.</p>
+    <p>Notice the front travels the <strong>same distance</strong> into all three particles in the same time. For the fine grind that distance is the whole particle, so it finishes fully extracted. For the coarse grind it barely dents the surface, leaving a large sour, under-extracted core — which is why a too-coarse espresso can never be fixed by pulling it longer, and why French press stays forgiving on time.</p>
+  </div>
+
+  <footer>
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M12 40 a38 38 0 0 0 76 0 Z" fill="#46362B"/>
+      <path d="M26 26 a24 16 0 0 0 48 0 Z" fill="#46362B"/>
+    </svg>
+    <div>
+      <div class="fname">Good Cup Coffee Academy</div>
+      <div class="ftag">Grind size &amp; extraction · brewing fundamentals</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+  var slider=document.getElementById('s'),tv=document.getElementById('tv');
+  var DW=680,DH=400,CY=205,D=40;
+  var CREAM='#EDE9E4',SHELL='#C8A48B',CORE='#46362B',INK='#46362B',MUT='#8A7A6D',MR='#D64533',MB='#2F5FD0';
+  function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)|0;return((x^x>>>14)>>>0)/4294967296};}
+  var parts=[
+    {cx:110,R:38, n:42, name:'Fine',   sub:'espresso range',    capA:14,capB:36},
+    {cx:315,R:66, n:150,name:'Medium', sub:'filter / pour-over',capA:14,capB:40},
+    {cx:515,R:106,n:300,name:'Coarse', sub:'French press',      capA:12,capB:28}
+  ];
+  parts.forEach(function(p,i){
+    var r=rng(1234+i*77);p.m=[];
+    for(var k=0;k<p.n;k++){
+      var rad=p.R*Math.sqrt(r()),th=r()*Math.PI*2,depth=p.R-rad;
+      var te=100*Math.pow(Math.max(0,depth-2)/D,2);
+      p.m.push({rad:rad,th:th,te:te,col:r()<0.5?MR:MB,w:r()*Math.PI*2,sp:0.5+r()*0.6,cap:p.R+p.capA+r()*p.capB});
+    }
+  });
+
+  var scale=1,dpr=1;
+  function setup(){
+    var cssW=cv.parentNode.clientWidth;
+    scale=cssW/DW;
+    var cssH=DH*scale;
+    dpr=window.devicePixelRatio||1;
+    cv.width=cssW*dpr;cv.height=cssH*dpr;
+    cv.style.height=cssH+'px';
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
+  }
+  function disc(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  function pct(p,t){var c=0;for(var i=0;i<p.m.length;i++)if(p.m[i].te<=t)c++;return Math.round(100*c/p.m.length);}
+  function status(v){if(v>=99)return'fully spent';if(v<40)return'core still locked';return'extracting';}
+
+  function draw(t){
+    ctx.fillStyle=CREAM;ctx.fillRect(0,0,DW,DH);
+    var d=D*Math.sqrt(t/100);
+    for(var pi=0;pi<parts.length;pi++){
+      var p=parts[pi];
+      ctx.textAlign='center';
+      ctx.fillStyle=INK;ctx.font='500 16px system-ui,Arial,sans-serif';ctx.fillText(p.name,p.cx,26);
+      ctx.fillStyle=MUT;ctx.font='400 12px system-ui,Arial,sans-serif';ctx.fillText(p.sub,p.cx,44);
+      ctx.fillStyle=SHELL;disc(p.cx,CY,p.R);
+      ctx.lineWidth=1;ctx.strokeStyle='rgba(70,54,43,0.22)';ctx.beginPath();ctx.arc(p.cx,CY,p.R,0,Math.PI*2);ctx.stroke();
+      var core=Math.max(0,p.R-d);
+      if(core>0.5){
+        ctx.fillStyle=CORE;disc(p.cx,CY,core);
+        ctx.lineWidth=1.5;ctx.strokeStyle='rgba(70,54,43,0.6)';ctx.setLineDash([5,4]);
+        ctx.beginPath();ctx.arc(p.cx,CY,core,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      }
+      for(var mi=0;mi<p.m.length;mi++){
+        var m=p.m[mi],r=m.rad,th=m.th;
+        if(t>=m.te){var dt=t-m.te;r=Math.min(m.rad+dt*m.sp*1.4+1.5,m.cap);th=m.th+Math.sin(m.w+dt*0.06)*0.22;}
+        ctx.fillStyle=m.col;disc(p.cx+r*Math.cos(th),CY+r*Math.sin(th),2.6);
+      }
+      var v=pct(p,t);
+      ctx.textAlign='center';
+      ctx.fillStyle=INK;ctx.font='500 22px system-ui,Arial,sans-serif';ctx.fillText(v+'%',p.cx,DH-30);
+      ctx.fillStyle=MUT;ctx.font='400 12px system-ui,Arial,sans-serif';ctx.fillText(status(v),p.cx,DH-12);
+    }
+  }
+
+  function upd(){tv.textContent=Math.round(+slider.value);draw(+slider.value);}
+  slider.addEventListener('input',function(){stop();upd();});
+
+  var raf=null,last=null;
+  var play=document.getElementById('play'),ico=document.getElementById('ico');
+  var PLAY='M8 5v14l11-7z',PAUSE='M6 5h4v14H6zM14 5h4v14h-4z';
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=null;ico.querySelector('path').setAttribute('d',PLAY);play.setAttribute('aria-label','Play simulation');}}
+  function step(ts){
+    if(last===null)last=ts;var dt=(ts-last)/1000;last=ts;
+    var t=+slider.value+dt*11;
+    if(t>=100){slider.value=100;upd();stop();return;}
+    slider.value=t;upd();raf=requestAnimationFrame(step);
+  }
+  play.addEventListener('click',function(){
+    if(raf){stop();return;}
+    if(+slider.value>=100)slider.value=0;
+    last=null;ico.querySelector('path').setAttribute('d',PAUSE);play.setAttribute('aria-label','Pause simulation');
+    raf=requestAnimationFrame(step);
+  });
+
+  var rt;
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){setup();upd();},150);});
+  setup();upd();
+})();
+</script>
+</body>
+</html>

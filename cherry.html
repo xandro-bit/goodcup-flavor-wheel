@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EDE9E4">
+<meta name="description" content="Anatomy of a coffee cherry — a scrollable lesson from the Good Cup Coffee Academy. Every cup begins as fruit.">
+<title>Anatomy of a Coffee Cherry · Good Cup Academy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23EDE9E4'/%3E%3Cpath d='M12 40 a38 38 0 0 0 76 0 Z' fill='%2346362B'/%3E%3Cpath d='M26 26 a24 16 0 0 0 48 0 Z' fill='%2346362B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --robusta:#46362B; --robusta-soft:#6B5647; --crema:#EDE9E4; --card:#F5F2ED; --paper:#FBF9F6;
+    --cashew:#D1C8C1; --muted:#7A6A5D; --caramel:#B5702F; --coral:#F28778;
+    --line:rgba(70,54,43,.14);
+    --skin:#B22B1C; --pulp:#D46A5A; --mucilage:#E7B278; --parchment:#D8C4A2; --silverskin:#EDE3D3; --seed:#4E8A57;
+    --shadow:0 18px 50px -20px rgba(70,54,43,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--robusta);
+    background:var(--crema);line-height:1.6;overflow-x:hidden;
+  }
+
+  /* scroll progress */
+  #bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--caramel);z-index:100;transition:width .1s linear}
+
+  /* top-left return link */
+  .back{
+    position:fixed;top:calc(.7rem + env(safe-area-inset-top));left:calc(.8rem + env(safe-area-inset-left));z-index:90;
+    display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--robusta);
+    font-size:.74rem;font-weight:600;letter-spacing:.02em;
+    background:rgba(245,242,237,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    padding:.4rem .7rem;border-radius:999px;border:1px solid var(--line);
+  }
+  .back svg{width:12px;height:12px}
+  .back .mk{width:16px;height:16px}
+
+  /* ---------- hero (scrubbed video) ---------- */
+  .hero{position:relative;height:260vh}
+  .hero-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+    display:grid;place-items:center;background:var(--crema)}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--crema)}
+  .hero-copy{position:relative;z-index:2;text-align:center;padding:0 1.2rem;
+    max-width:20ch;margin-top:38vh}
+  .hero .eyebrow{font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--caramel);font-weight:700}
+  .hero h1{font-family:"Playfair Display",serif;font-weight:600;
+    font-size:clamp(2.4rem,9vw,5rem);line-height:1;letter-spacing:-.02em;margin:.5rem 0 0;
+    text-shadow:0 1px 20px rgba(237,233,228,.75)}
+  .scrollcue{position:absolute;left:50%;bottom:calc(2rem + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:2;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:.4rem}
+  .scrollcue svg{width:16px;height:16px;animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+  /* ---------- prose ---------- */
+  .prose{max-width:44ch;margin:0 auto;padding:clamp(3.5rem,12vw,8rem) 1.4rem}
+  .prose.center{text-align:center}
+  .prose .kick{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--caramel);font-weight:700;margin-bottom:1rem}
+  .prose p{font-size:clamp(1.15rem,3.2vw,1.5rem);line-height:1.5;font-weight:400;color:var(--robusta)}
+  .prose p + p{margin-top:1rem}
+  .prose em{font-style:italic}
+
+  /* ---------- anatomy explorer ---------- */
+  .anatomy{position:relative;height:700vh}   /* 6 layers + lead-in drive the scroll */
+  .anatomy-sticky{position:sticky;top:0;height:100vh;height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+    padding:calc(3rem + env(safe-area-inset-top)) 1.2rem calc(1.5rem + env(safe-area-inset-bottom))}
+  .stage{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,3.5rem);
+    width:100%;max-width:920px;flex:1;min-height:0}
+  .cherry-wrap{flex:none;width:min(46vh,380px);max-width:100%}
+  .cherry-wrap svg{width:100%;height:auto;display:block;filter:drop-shadow(0 20px 40px rgba(70,54,43,.28))}
+  .ring{fill:none;transition:opacity .45s ease,stroke-width .45s ease}
+  .seedgrp{transition:opacity .45s ease}
+  .dim{opacity:.2}
+
+  .caption{flex:1;max-width:34ch;min-width:0}
+  .caption .idx{font-family:"Playfair Display",serif;font-size:.9rem;color:var(--muted);font-weight:500;letter-spacing:.05em}
+  .caption .layer{display:flex;align-items:center;gap:.55rem;margin:.35rem 0 .1rem}
+  .caption .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+  .caption h2{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(1.6rem,4.5vw,2.4rem);
+    letter-spacing:-.01em;margin:0;line-height:1.05}
+  .caption .sci{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--caramel);font-weight:700;margin:.5rem 0 .6rem}
+  .caption p{font-size:clamp(1rem,2.6vw,1.18rem);line-height:1.55;color:var(--robusta-soft);margin:0}
+  .capfade{animation:cap .5s ease}
+  @keyframes cap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .dots{display:flex;gap:.5rem;justify-content:center;flex:none}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--cashew);transition:.3s;display:block}
+  .dots i.on{background:var(--robusta);transform:scale(1.35)}
+
+  .anatomy-title{text-align:center;flex:none}
+  .anatomy-title .kick{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--caramel);font-weight:700}
+  .anatomy-title h3{font-family:"Playfair Display",serif;font-weight:600;font-size:clamp(1.1rem,3vw,1.4rem);margin:.2rem 0 0}
+
+  /* ---------- closing / footer ---------- */
+  .closing{background:var(--robusta);color:var(--crema);padding:clamp(4rem,12vw,8rem) 1.4rem}
+  .closing .inner{max-width:46ch;margin:0 auto;text-align:center}
+  .closing .kick{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--coral);font-weight:700;margin-bottom:1rem}
+  .closing p{font-size:clamp(1.2rem,3.4vw,1.6rem);line-height:1.5;font-family:"Playfair Display",serif;font-weight:500}
+  .closing p em{font-style:italic;color:#F0C9A6}
+
+  footer{background:var(--robusta);color:var(--cashew);text-align:center;
+    padding:0 1.4rem calc(3rem + env(safe-area-inset-bottom));font-size:.74rem;line-height:1.6}
+  footer .rule{width:40px;height:1px;background:rgba(237,233,228,.25);margin:0 auto 1.4rem}
+  footer b{color:var(--crema);font-weight:600}
+  footer a{color:var(--crema);text-decoration:none;border-bottom:1px solid rgba(237,233,228,.4)}
+
+  @media(max-width:720px){
+    .stage{flex-direction:column;gap:1rem}
+    .cherry-wrap{width:min(38vh,300px)}
+    .caption{text-align:center;max-width:36ch}
+    .caption .layer{justify-content:center}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .scrollcue svg{animation:none}
+    .ring,.seedgrp{transition:none}
+    .capfade{animation:none}
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<a class="back" href="index.html" target="_top" aria-label="Back to the Good Cup Academy Library">
+  <svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 40 a38 38 0 0 0 76 0 Z" fill="#46362B"/><path d="M26 26 a24 16 0 0 0 48 0 Z" fill="#46362B"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+  Library
+</a>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-sticky">
+    <video id="cherryVid" src="media/coffee-cherry.mp4" muted playsinline preload="auto" aria-label="A single coffee cherry slowly turning"></video>
+    <div class="hero-copy">
+      <div class="eyebrow">Good Cup Coffee Academy</div>
+      <h1>Anatomy of a Coffee Cherry</h1>
+    </div>
+    <div class="scrollcue">Scroll
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="prose center">
+  <div class="kick">Every cup begins as fruit</div>
+  <p>Before it is a bean, coffee is a fruit — a small stone fruit called a <em>cherry</em>, ripening from green to a deep, luminous red.</p>
+  <p>What we roast is only its seed. Everything wrapped around that seed shapes how it will taste.</p>
+</section>
+
+<!-- ANATOMY EXPLORER -->
+<section class="anatomy" id="anatomy">
+  <div class="anatomy-sticky">
+    <div class="anatomy-title">
+      <div class="kick">Outside in</div>
+      <h3>Six layers to the seed</h3>
+    </div>
+    <div class="stage">
+      <div class="cherry-wrap">
+        <svg viewBox="0 0 360 360" role="img" aria-label="Cross-section of a coffee cherry showing, from outside in, the skin, pulp, mucilage, parchment, silverskin and two green seeds.">
+          <circle class="ring" data-layer="0" id="r-skin"       cx="180" cy="180" r="158" stroke="var(--skin)"       stroke-width="8"/>
+          <circle class="ring" data-layer="1" id="r-pulp"       cx="180" cy="180" r="128" stroke="var(--pulp)"       stroke-width="52"/>
+          <circle class="ring" data-layer="2" id="r-mucilage"   cx="180" cy="180" r="97"  stroke="var(--mucilage)"   stroke-width="10"/>
+          <circle class="ring" data-layer="3" id="r-parchment"  cx="180" cy="180" r="86"  stroke="var(--parchment)"  stroke-width="12"/>
+          <circle class="ring" data-layer="4" id="r-silverskin" cx="180" cy="180" r="76"  stroke="var(--silverskin)" stroke-width="5"/>
+          <g class="seedgrp" data-layer="5" id="r-seeds">
+            <circle cx="180" cy="180" r="72" fill="var(--seed)"/>
+            <rect x="175" y="112" width="10" height="136" rx="5" fill="var(--crema)" opacity=".85"/>
+            <path d="M150 128 Q140 180 150 232" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+            <path d="M210 128 Q220 180 210 232" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="caption" id="cap" aria-live="polite">
+        <div class="idx"><span id="capNum">01</span> / 06</div>
+        <div class="layer"><span class="dot" id="capDot"></span><h2 id="capName">Skin</h2></div>
+        <div class="sci" id="capSci">Exocarp</div>
+        <p id="capText"></p>
+      </div>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing">
+  <div class="inner">
+    <div class="kick">From cherry to cup</div>
+    <p>A coffee cherry is a small act of protection — layer upon layer guarding a pair of seeds until we coax them out, dry them, and roast them. Taste carefully, and <em>the fruit is still there in the cup.</em></p>
+  </div>
+</section>
+
+<footer class="closing" style="padding-top:0">
+  <div class="rule"></div>
+  <b>Good Cup Coffee Academy</b><br>
+  Anatomy of the coffee cherry · brewing fundamentals<br>
+  <a href="index.html" target="_top">← Back to the Library</a>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  var LAYERS = [
+    { name:'Skin',        sci:'Exocarp',                var:'--skin',
+      text:'The glossy outer skin. It shifts from green to yellow to a deep red as the fruit ripens — the picker’s signal that the sugars within have peaked.' },
+    { name:'Pulp',        sci:'Mesocarp',               var:'--pulp',
+      text:'Beneath the skin, a thin layer of sweet, juicy fruit. Its sugars feed the fermentation of processing and quietly shape the cup’s sweetness and acidity.' },
+    { name:'Mucilage',    sci:'Pectin layer',           var:'--mucilage',
+      text:'A sticky, sugar-rich gel clinging to the seed. Whether it is washed off, left on, or partly dried is what defines washed, honey and natural coffees.' },
+    { name:'Parchment',   sci:'Endocarp · pergamino', var:'--parchment',
+      text:'A crisp, papery hull that wraps and protects the seed as it dries. It is milled away only once the coffee is stable — the moment green coffee is revealed.' },
+    { name:'Silverskin',  sci:'Testa',                  var:'--silverskin',
+      text:'A whisper-thin membrane hugging the bean, tucked into its centre crease. In the roaster it loosens and flakes away as chaff.' },
+    { name:'The Seeds',   sci:'Endosperm · the green bean', var:'--seed',
+      text:'At the centre, usually two seeds lie flat face to face — the green coffee we roast. When only one forms and grows round, we call it a peaberry.' }
+  ];
+  var N = LAYERS.length;
+
+  // build progress dots
+  var dots = document.getElementById('dots');
+  var dotEls = LAYERS.map(function(){ var i=document.createElement('i'); dots.appendChild(i); return i; });
+
+  var rings = Array.prototype.slice.call(document.querySelectorAll('[data-layer]'));
+  var cap = document.getElementById('cap');
+  var capNum=document.getElementById('capNum'), capName=document.getElementById('capName'),
+      capSci=document.getElementById('capSci'), capText=document.getElementById('capText'), capDot=document.getElementById('capDot');
+  var css = getComputedStyle(document.documentElement);
+
+  var current = -1;
+  function setLayer(i){
+    if(i===current) return; current=i;
+    var L=LAYERS[i];
+    capNum.textContent = String(i+1).padStart(2,'0');
+    capName.textContent = L.name;
+    capSci.textContent = L.sci;
+    capText.textContent = L.text;
+    capDot.style.background = css.getPropertyValue(L.var).trim();
+    if(!reduce){ cap.classList.remove('capfade'); void cap.offsetWidth; cap.classList.add('capfade'); }
+    rings.forEach(function(el){ el.classList.toggle('dim', +el.dataset.layer !== i); });
+    dotEls.forEach(function(d,k){ d.classList.toggle('on', k===i); });
+  }
+  setLayer(0);
+
+  // ---- video scrub ----
+  var vid = document.getElementById('cherryVid');
+  var hero = document.querySelector('.hero');
+  var heroCopy = document.querySelector('.hero-copy');
+  var cue = document.querySelector('.scrollcue');
+  var dur = 0, lastSeek = -1;
+
+  vid.addEventListener('loadedmetadata', function(){ dur = vid.duration || 0; });
+  function scrub(t){
+    if(!dur) return;
+    if(Math.abs(t - lastSeek) < 0.03) return;  // avoid redundant seeks
+    lastSeek = t;
+    try { vid.currentTime = t; } catch(e){}
+  }
+
+  if(reduce){
+    // respect reduced motion: gently loop instead of scrubbing
+    vid.loop = true;
+    var p = vid.play(); if(p && p.catch) p.catch(function(){});
+  } else {
+    // prime the decode pipeline (muted autoplay is permitted, then pause)
+    vid.addEventListener('loadeddata', function(){
+      var pr = vid.play();
+      if(pr && pr.then) pr.then(function(){ vid.pause(); try{vid.currentTime=0;}catch(e){} }).catch(function(){});
+    }, {once:true});
+  }
+
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  function update(){
+    var vh = window.innerHeight;
+
+    // page progress bar
+    var docH = document.documentElement.scrollHeight - vh;
+    document.getElementById('bar').style.width = (docH>0 ? clamp(window.scrollY/docH,0,1)*100 : 0) + '%';
+
+    // hero scrub + title fade
+    var hr = hero.getBoundingClientRect();
+    var hTotal = hero.offsetHeight - vh;
+    var hp = clamp(-hr.top / (hTotal||1), 0, 1);
+    if(!reduce){ scrub(hp * dur); }
+    heroCopy.style.opacity = clamp(1 - hp*1.6, 0, 1);
+    heroCopy.style.transform = 'translateY(' + (-hp*40) + 'px)';
+    cue.style.opacity = clamp(1 - hp*4, 0, 1);
+
+    // anatomy active layer
+    var an = document.getElementById('anatomy');
+    var ar = an.getBoundingClientRect();
+    var aTotal = an.offsetHeight - vh;
+    var ap = clamp(-ar.top / (aTotal||1), 0, 1);
+    var idx = clamp(Math.floor(ap * N), 0, N-1);
+    setLayer(idx);
+  }
+
+  var ticking=false;
+  function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; update(); }); } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll, {passive:true});
+  update();
+})();
+</script>
+</body>
+</html>

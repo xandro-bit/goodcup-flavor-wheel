@@ -4,951 +4,364 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#EDE9E4">
-<title>Good Cup · Coffee Taster's Flavor Wheel</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2346362B'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23EDE9E4' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Good Cup Coffee Academy — a small library of interactive lessons for tasting and brewing coffee.">
+<title>Good Cup Academy · Library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23EDE9E4'/%3E%3Cpath d='M12 40 a38 38 0 0 0 76 0 Z' fill='%2346362B'/%3E%3Cpath d='M26 26 a24 16 0 0 0 48 0 Z' fill='%2346362B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style>
   :root{
-    --robusta:#46362B; --crema:#EDE9E4; --cashew:#D1C8C1; --card:#F5F2ED;
-    --muted:#7A6A5D; --caramel:#B5702F; --butterscotch:#E3A36E; --coral:#F28778;
-    --sage:#D6EBDE; --sagedk:#6FA98A; --honey:#EDCFBA;
+    --robusta:#46362B; --robusta-soft:#6B5647; --crema:#EDE9E4; --card:#F5F2ED; --paper:#FBF9F6;
+    --cashew:#D1C8C1; --muted:#7A6A5D; --coral:#F28778; --caramel:#B5702F;
     --line:rgba(70,54,43,.14);
     --shadow:0 10px 40px -12px rgba(70,54,43,.35);
+    --chrome:#EDE9E4;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
   body{
     font-family:"DM Sans",system-ui,sans-serif;
-    background:
-      radial-gradient(120% 80% at 50% -10%, #F7F4EF 0%, var(--crema) 55%, #E7E1DA 100%);
     color:var(--robusta);
-    min-height:100%;
-    display:flex;flex-direction:column;
-    overflow-x:hidden;
+    background:radial-gradient(120% 80% at 50% -10%, #F7F4EF 0%, var(--crema) 55%, #E7E1DA 100%);
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column;
+    overflow:hidden;
   }
-  button,select,input,.chip,.crumb{touch-action:manipulation}
+  button{font-family:inherit;touch-action:manipulation}
+  a{color:inherit}
 
-  header.app{
-    display:flex;align-items:center;gap:.7rem;
-    padding:.85rem calc(1.1rem + env(safe-area-inset-right)) .85rem calc(1.1rem + env(safe-area-inset-left));
+  /* ---------- top chrome ---------- */
+  header.lib{
+    display:flex;align-items:center;
+    padding:.7rem calc(1rem + env(safe-area-inset-right)) .55rem calc(1rem + env(safe-area-inset-left));
     border-bottom:1px solid var(--line);
-    background:rgba(245,242,237,.75);
-    -webkit-backdrop-filter:blur(8px);
-    backdrop-filter:blur(8px);
-    position:sticky;top:0;z-index:20;
+    background:rgba(245,242,237,.72);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    flex:none;
   }
-  .mark{
-    width:34px;height:34px;border-radius:50%;
-    background:var(--robusta);color:var(--crema);
-    display:grid;place-items:center;flex:none;
-    font-family:"Playfair Display",serif;font-weight:700;font-size:1.05rem;
-    box-shadow:inset 0 0 0 3px var(--crema), inset 0 0 0 4px var(--robusta);
+  .brand{
+    display:flex;align-items:center;gap:.6rem;border:0;background:transparent;
+    cursor:pointer;padding:.15rem .2rem;border-radius:12px;transition:.15s;min-width:0;
   }
-  .titles{display:flex;flex-direction:column;line-height:1.05;min-width:0}
-  .titles .eyebrow{
-    font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;
-    color:var(--caramel);font-weight:600;
+  .brand:hover{background:rgba(70,54,43,.05)}
+  .brand:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
+  .brand svg{width:30px;height:30px;flex:none}
+  .brand .txt{display:flex;flex-direction:column;line-height:1.05;text-align:left;min-width:0}
+  .brand .eyebrow{
+    font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--caramel);font-weight:600;white-space:nowrap;
   }
-  .titles h1{
-    margin:.12rem 0 0;font-family:"Playfair Display",serif;
-    font-weight:600;font-size:1.12rem;letter-spacing:-.01em;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;
+  .brand .name{
+    font-family:"Playfair Display",serif;font-weight:600;font-size:1.06rem;
+    letter-spacing:-.01em;margin-top:.08rem;white-space:nowrap;
   }
-  .modeswitch{margin-left:auto;display:flex;gap:0;flex:none;
-    border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
-  .modeswitch button{
-    border:0;background:transparent;cursor:pointer;
-    font-family:inherit;font-size:.72rem;font-weight:600;letter-spacing:.02em;
-    color:var(--muted);padding:.34rem .8rem;border-radius:999px;transition:.18s;
-  }
-  .modeswitch button.on{background:var(--robusta);color:var(--crema)}
+  .brand .name em{font-style:italic;font-weight:500}
 
-  main{flex:1;display:flex;flex-direction:column;align-items:center;
-    padding:.4rem 1rem calc(1.4rem + env(safe-area-inset-bottom));
-    width:100%;max-width:1040px;margin:0 auto}
-
-  #breadcrumb{
-    display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .1rem;
-    font-size:.74rem;color:var(--muted);min-height:1.5rem;
-    margin:.3rem 0 .1rem;width:100%;justify-content:center;
+  nav.tabwrap{
+    flex:none;display:flex;justify-content:center;
+    padding:.55rem calc(.8rem + env(safe-area-inset-right)) .7rem calc(.8rem + env(safe-area-inset-left));
+    border-bottom:1px solid var(--line);
+    background:rgba(245,242,237,.55);
   }
-  #breadcrumb .crumb{cursor:pointer;padding:.12rem .34rem;border-radius:6px;transition:.15s;font-weight:500}
-  #breadcrumb .crumb:hover{background:var(--card);color:var(--robusta)}
-  #breadcrumb .sep{opacity:.4}
-  #breadcrumb .crumb.here{color:var(--robusta);font-weight:600}
-
-  .wheelwrap{position:relative;width:100%;display:grid;place-items:center}
-  svg{max-width:100%;height:auto;display:block;touch-action:manipulation}
-
-  .center-label{pointer-events:none}
-  .center-title{font-family:"Playfair Display",serif;font-weight:600;fill:var(--robusta)}
-  .center-sub{font-family:"DM Sans",sans-serif;font-weight:500;fill:var(--muted);letter-spacing:.14em;text-transform:uppercase}
-
-  .arc-label{font-family:"DM Sans",sans-serif;pointer-events:none;user-select:none}
-
-  #tooltip{
-    position:fixed;pointer-events:none;z-index:60;opacity:0;transition:opacity .12s;
-    background:var(--robusta);color:var(--crema);
-    padding:.42rem .6rem;border-radius:9px;font-size:.74rem;font-weight:500;
-    box-shadow:var(--shadow);max-width:220px;line-height:1.3;
+  .tabs{
+    display:flex;gap:0;padding:3px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);width:100%;max-width:620px;
   }
-  #tooltip b{color:var(--butterscotch);font-weight:700}
+  .tabs button{
+    flex:1;border:0;background:transparent;cursor:pointer;color:var(--muted);
+    font-size:.8rem;font-weight:600;letter-spacing:.01em;line-height:1.1;
+    padding:.5rem .4rem;border-radius:999px;transition:.18s;
+    min-height:38px;
+  }
+  .tabs button:hover{color:var(--robusta)}
+  .tabs button.on{background:var(--robusta);color:var(--crema);box-shadow:0 1px 3px rgba(70,54,43,.25)}
+  .tabs button:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
 
-  /* panel */
-  .panel{
-    width:100%;max-width:560px;margin:.6rem auto 0;
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:var(--shadow);overflow:hidden;
-  }
-  .panel-head{display:flex;align-items:center;gap:.6rem;padding:.8rem .95rem;border-bottom:1px solid var(--line)}
-  .swatch{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-  .panel-head .sel-name{font-family:"Playfair Display",serif;font-weight:600;font-size:1.08rem}
-  .panel-head .sel-kind{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-left:auto;font-weight:600}
-  .panel-body{padding:.75rem .95rem .95rem}
-  .children-note{font-size:.76rem;color:var(--muted);margin:0 0 .55rem}
-  .chips{display:flex;flex-wrap:wrap;gap:.35rem}
-  .chip{
-    font-size:.76rem;font-weight:500;padding:.28rem .6rem;border-radius:999px;
-    background:var(--crema);border:1px solid var(--line);cursor:pointer;transition:.15s;color:var(--robusta)
-  }
-  .chip:hover{border-color:var(--caramel);color:var(--caramel)}
+  /* ---------- content ---------- */
+  main{flex:1;min-height:0;position:relative}
+  .view{display:none;height:100%}
+  .view.active{display:block}
+  .frame.active{height:100%}
+  iframe{width:100%;height:100%;border:0;display:block;background:var(--crema)}
 
-  .descbox{margin-top:.15rem}
-  .descbox .info{font-size:.9rem;line-height:1.5;margin:.1rem 0 .55rem;color:var(--robusta)}
-  .descbox .vs{font-size:.8rem;line-height:1.45;color:var(--muted);
-    padding:.5rem .62rem;background:var(--crema);border-radius:10px;border-left:3px solid var(--butterscotch)}
-  .descbox .vs b{color:var(--caramel);text-transform:uppercase;font-size:.6rem;letter-spacing:.14em;
-    font-weight:700;display:block;margin-bottom:.15rem}
-  .descbox .empty{font-size:.78rem;color:var(--muted);margin:.1rem 0}
+  /* ---------- home / landing ---------- */
+  #home.active{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .home-inner{
+    max-width:940px;margin:0 auto;
+    padding:clamp(1.4rem,4vw,3rem) clamp(1rem,4vw,2rem) calc(2rem + env(safe-area-inset-bottom));
+  }
+  .hero{text-align:center;max-width:60ch;margin:0 auto clamp(1.5rem,4vw,2.4rem)}
+  .hero-media{
+    width:clamp(120px,34vw,190px);aspect-ratio:1;margin:0 auto clamp(1rem,3vw,1.5rem);
+    border-radius:50%;overflow:hidden;background:var(--crema);
+    box-shadow:inset 0 0 0 1px var(--line), 0 14px 34px -16px rgba(70,54,43,.4);
+  }
+  .hero-media video{width:100%;height:100%;object-fit:cover;display:block}
+  .hero .eyebrow{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--caramel);font-weight:600}
+  .hero h1{
+    font-family:"Playfair Display",serif;font-weight:600;
+    font-size:clamp(2rem,7vw,3.1rem);line-height:1.05;letter-spacing:-.02em;
+    margin:.5rem 0 .55rem;
+  }
+  .hero p{font-size:clamp(1rem,2.4vw,1.12rem);color:var(--robusta-soft);line-height:1.55;margin:0 auto}
 
-  .edit-tools{margin-top:.85rem;padding-top:.8rem;border-top:1px dashed var(--line);display:none}
-  body.editing .edit-tools{display:block}
-  .edit-row{display:flex;gap:.4rem;margin-bottom:.5rem;flex-wrap:wrap}
-  .edit-row input[type=text]{
-    flex:1;min-width:150px;font-family:inherit;font-size:.82rem;
-    padding:.5rem .65rem;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--robusta)
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(.8rem,2vw,1.15rem)}
+  @media(min-width:860px){.cards{grid-template-columns:repeat(4,1fr)}}
+  .lesson{
+    text-align:left;border:1px solid var(--line);border-radius:18px;background:var(--card);
+    box-shadow:var(--shadow);cursor:pointer;overflow:hidden;
+    display:flex;flex-direction:column;gap:.15rem;
+    padding:1.15rem 1.15rem 1.25rem;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
   }
-  .edit-row input:focus{outline:2px solid var(--butterscotch);outline-offset:1px;border-color:transparent}
-  button.btn{
-    font-family:inherit;font-weight:600;font-size:.78rem;cursor:pointer;
-    padding:.5rem .8rem;border-radius:9px;border:1px solid transparent;transition:.15s;white-space:nowrap
+  .lesson:hover{transform:translateY(-3px);border-color:var(--cashew);box-shadow:0 16px 44px -14px rgba(70,54,43,.42)}
+  .lesson:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
+  .lesson .motif{width:64px;height:64px;margin-bottom:.85rem;flex:none}
+  .motif-wheel{
+    border-radius:50%;position:relative;
+    background:conic-gradient(
+      #C25E93 0 40deg,#C33A2E 40deg 80deg,#B9992B 80deg 120deg,#4F8B57 120deg 160deg,
+      #8C9AA0 160deg 200deg,#6E4526 200deg 240deg,#B3543A 240deg 280deg,#A6743E 280deg 320deg,#E0952F 320deg 360deg);
+    box-shadow:inset 0 0 0 1px rgba(70,54,43,.15);
   }
-  .btn-primary{background:var(--caramel);color:#fff}
-  .btn-primary:hover{background:#9c5f22}
-  .btn-ghost{background:transparent;border-color:var(--line);color:var(--robusta)}
-  .btn-ghost:hover{border-color:var(--robusta)}
-  .btn-danger{background:transparent;border-color:rgba(198,54,44,.4);color:#B23A2E}
-  .btn-danger:hover{background:#B23A2E;color:#fff;border-color:#B23A2E}
-  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .motif-wheel::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--card)}
+  .lesson .kicker{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--caramel);font-weight:700}
+  .lesson h2{font-family:"Playfair Display",serif;font-weight:600;font-size:1.22rem;letter-spacing:-.01em;margin:.15rem 0 .4rem}
+  .lesson p{font-size:.86rem;line-height:1.5;color:var(--robusta-soft);margin:0}
+  .lesson .open{
+    margin-top:.9rem;font-size:.74rem;font-weight:700;letter-spacing:.02em;color:var(--caramel);
+    display:inline-flex;align-items:center;gap:.3rem;
+  }
+  .lesson .open svg{width:11px;height:11px}
 
-  /* library / storage bar */
-  .libbar{
-    width:100%;max-width:560px;margin:.55rem auto 0;display:flex;flex-direction:column;gap:.4rem;
-    align-items:stretch;
+  .home-foot{
+    max-width:940px;margin:clamp(1.6rem,4vw,2.4rem) auto 0;text-align:center;
+    font-size:.74rem;color:var(--muted);line-height:1.7;
+    padding-top:1.2rem;border-top:1px solid var(--line);
   }
-  .librow{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
-  .libbar input[type=text]{
-    font-family:inherit;font-size:.78rem;padding:.45rem .6rem;border:1px solid var(--line);
-    border-radius:9px;background:#fff;color:var(--robusta);flex:1;min-width:0;max-width:260px
-  }
-  .libbar select{
-    font-family:inherit;font-size:.78rem;padding:.45rem .5rem;border:1px solid var(--line);
-    border-radius:9px;background:#fff;color:var(--robusta);flex:1;min-width:0;max-width:260px
-  }
-  .status{font-size:.72rem;color:var(--sagedk);font-weight:600;min-height:1rem;text-align:center;width:100%;margin-top:.2rem}
-  .status.warn{color:var(--caramel)}
+  .home-foot a{color:var(--robusta-soft);font-weight:600;text-decoration:none;border-bottom:1px solid transparent;transition:.15s}
+  .home-foot a:hover{border-bottom-color:var(--caramel);color:var(--robusta)}
+  .home-foot .sep{opacity:.4;margin:0 .35rem}
+  .home-foot .credit{margin-top:.5rem;display:block}
+  .home-foot b{color:var(--robusta);font-weight:600}
 
-  footer{font-size:.66rem;color:var(--muted);text-align:center;
-    padding:.4rem 1rem calc(1rem + env(safe-area-inset-bottom));line-height:1.5}
-  footer b{color:var(--robusta);font-weight:600}
-
-  /* ---- phone-friendly sizing ---- */
-  @media (max-width:600px){
-    main{padding:.3rem .55rem calc(1.2rem + env(safe-area-inset-bottom))}
-    #breadcrumb{font-size:.82rem;gap:.2rem .1rem}
-    #breadcrumb .crumb{padding:.32rem .5rem}
-    .chip{font-size:.88rem;padding:.5rem .8rem}
-    button.btn{font-size:.88rem;padding:.62rem .9rem;min-height:44px}
-    .modeswitch button{padding:.5rem .85rem;font-size:.78rem}
-    /* 16px inputs stop iOS Safari from auto-zooming on focus */
-    .edit-row input[type=text],.libbar input[type=text],.libbar select{
-      font-size:16px;padding:.6rem .7rem;min-height:44px
-    }
-    .edit-row input[type=text]{min-width:0}
-    .edit-row .btn{flex:1}
-    .edit-row input[type=text]{flex:1 1 100%}
-    .libbar input[type=text],.libbar select{max-width:none}
-    .librow .btn{flex:0 0 auto}
-    .panel-head{padding:.85rem .9rem}
-    .panel-body{padding:.8rem .9rem 1rem}
-    .children-note{font-size:.84rem}
-    .descbox .info{font-size:.98rem}
-    .descbox .vs{font-size:.88rem}
-    .descbox .empty{font-size:.85rem}
-    .status{font-size:.8rem}
-    footer{font-size:.72rem}
+  @media(max-width:640px){
+    .cards{grid-template-columns:1fr;gap:.85rem}
+    .lesson{flex-direction:row;align-items:flex-start;gap:1rem;padding:1rem}
+    .lesson .motif{width:52px;height:52px;margin-bottom:0}
+    .lesson .card-txt{min-width:0}
+    .lesson h2{font-size:1.12rem;margin:.1rem 0 .3rem}
+    .lesson .open{margin-top:.6rem}
+    .tabs button{font-size:.74rem;padding:.4rem .25rem;min-height:44px}
+    .brand .name{font-size:1rem}
   }
-  @media (max-width:480px){
-    .titles h1{font-size:.98rem}
-    header.app{gap:.55rem;padding-top:.7rem;padding-bottom:.7rem}
-  }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="app">
-  <div class="mark">G</div>
-  <div class="titles">
-    <span class="eyebrow">Good Cup Academy</span>
-    <h1>Coffee Taster's Flavor Wheel</h1>
-  </div>
-  <div class="modeswitch" role="tablist" aria-label="Mode">
-    <button id="mExplore" class="on" aria-selected="true">Explore</button>
-    <button id="mEdit" aria-selected="false">Edit</button>
-  </div>
+
+<header class="lib">
+  <button class="brand" id="homeBtn" aria-label="Return to Library home">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M12 40 a38 38 0 0 0 76 0 Z" fill="#46362B"/>
+      <path d="M26 26 a24 16 0 0 0 48 0 Z" fill="#46362B"/>
+    </svg>
+    <span class="txt">
+      <span class="eyebrow">Good Cup Coffee Academy</span>
+      <span class="name">The <em>Library</em></span>
+    </span>
+  </button>
 </header>
 
-<main>
-  <div id="breadcrumb" aria-label="Breadcrumb"></div>
-  <div class="wheelwrap">
-    <svg id="wheel" aria-label="Interactive coffee flavor wheel"></svg>
+<nav class="tabwrap">
+  <div class="tabs" role="tablist" aria-label="Lessons">
+    <button role="tab" id="tab-wheel"      aria-controls="panel-wheel"      data-view="wheel">Flavor Wheel</button>
+    <button role="tab" id="tab-extraction" aria-controls="panel-extraction" data-view="extraction">Extraction</button>
+    <button role="tab" id="tab-grind"      aria-controls="panel-grind"      data-view="grind">Grind Size</button>
+    <button role="tab" id="tab-cherry"     aria-controls="panel-cherry"     data-view="cherry">Coffee Cherry</button>
   </div>
+</nav>
 
-  <section class="panel" id="panel" aria-live="polite">
-    <div class="panel-head">
-      <span class="swatch" id="selSwatch"></span>
-      <span class="sel-name" id="selName">Flavor Wheel</span>
-      <span class="sel-kind" id="selKind">Root</span>
-    </div>
-    <div class="panel-body">
-      <p class="children-note" id="childNote"></p>
-      <div class="chips" id="chips"></div>
-      <div class="descbox" id="descBox"></div>
+<main>
+  <!-- Landing -->
+  <section id="home" class="view active">
+    <div class="home-inner">
+      <div class="hero">
+        <div class="hero-media">
+          <video src="media/academy.mp4" autoplay muted loop playsinline preload="auto" aria-label="Good Cup Academy animation"></video>
+        </div>
+        <div class="eyebrow">Good Cup Coffee Academy</div>
+        <h1>The Library</h1>
+        <p>A small, growing shelf of interactive lessons — for tasting what's in the cup, and understanding how it got there.</p>
+      </div>
 
-      <div class="edit-tools">
-        <div class="edit-row">
-          <input type="text" id="addInput" placeholder="New descriptor…" maxlength="40" autocomplete="off">
-          <button class="btn btn-primary" id="addBtn">Add inside</button>
-        </div>
-        <div class="edit-row">
-          <input type="text" id="renameInput" placeholder="Rename this…" maxlength="40" autocomplete="off">
-          <button class="btn btn-ghost" id="renameBtn">Rename</button>
-          <button class="btn btn-danger" id="delBtn">Delete</button>
-        </div>
-        <div class="edit-row">
-          <input type="text" id="noteInput" placeholder="Description for this descriptor…" maxlength="200" autocomplete="off">
-          <button class="btn btn-ghost" id="noteBtn">Save note</button>
-        </div>
+      <div class="cards">
+        <button class="lesson" data-goto="wheel">
+          <span class="motif motif-wheel" aria-hidden="true"></span>
+          <span class="card-txt">
+            <span class="kicker">Tasting reference</span>
+            <h2>Flavor Wheel</h2>
+            <p>Explore the SCA / World Coffee Research flavour wheel — or switch to Edit mode and build and save your own descriptor sets for cupping.</p>
+            <span class="open">Open lesson
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </button>
+
+        <button class="lesson" data-goto="extraction">
+          <svg class="motif" viewBox="0 0 72 56" aria-hidden="true">
+            <path d="M4 42 C 12 12 20 14 30 38" fill="none" stroke="#17A398" stroke-width="3" stroke-linecap="round"/>
+            <path d="M6 46 C 24 46 26 16 38 16 C 50 16 52 46 66 46" fill="none" stroke="#F5B21F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M6 48 C 32 48 42 42 68 12" fill="none" stroke="#E4402E" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="card-txt">
+            <span class="kicker">Brewing theory</span>
+            <h2>The Sequence of Extraction</h2>
+            <p>Drag through a brew and watch acidity, sweetness and bitterness rise and fall — and see why you stop while you're still in the second phase.</p>
+            <span class="open">Open lesson
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </button>
+
+        <button class="lesson" data-goto="grind">
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r="28" fill="#C8A48B" stroke="rgba(70,54,43,.22)"/>
+            <circle cx="36" cy="36" r="14" fill="#46362B" stroke="rgba(70,54,43,.6)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="36" cy="5"  r="2.6" fill="#D64533"/>
+            <circle cx="60" cy="20" r="2.6" fill="#2F5FD0"/>
+            <circle cx="63" cy="46" r="2.6" fill="#D64533"/>
+            <circle cx="44" cy="66" r="2.6" fill="#2F5FD0"/>
+            <circle cx="16" cy="58" r="2.6" fill="#D64533"/>
+            <circle cx="7"  cy="30" r="2.6" fill="#2F5FD0"/>
+          </svg>
+          <span class="card-txt">
+            <span class="kicker">Brewing theory</span>
+            <h2>Grind Size &amp; Extraction</h2>
+            <p>Watch the extraction front move into fine, medium and coarse particles — and why a coarse grind keeps a locked, sour, under-extracted core.</p>
+            <span class="open">Open lesson
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </button>
+
+        <button class="lesson" data-goto="cherry">
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r="30" fill="#B22B1C"/>
+            <circle cx="36" cy="36" r="21" fill="#D46A5A"/>
+            <circle cx="36" cy="36" r="13" fill="#D8C4A2"/>
+            <circle cx="36" cy="36" r="8"  fill="#4E8A57"/>
+            <rect x="34.5" y="28" width="3" height="16" rx="1.5" fill="#EDE9E4" opacity=".85"/>
+          </svg>
+          <span class="card-txt">
+            <span class="kicker">Origin &amp; craft</span>
+            <h2>Anatomy of a Coffee Cherry</h2>
+            <p>Scroll through the fruit, skin to seed — a cinematic look at the six layers wrapped around every green bean we roast.</p>
+            <span class="open">Open lesson
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="home-foot">
+        Each lesson also stands on its own —
+        <a href="wheel.html">Flavor Wheel</a><span class="sep">·</span>
+        <a href="extraction.html">Extraction Sequence</a><span class="sep">·</span>
+        <a href="grind.html">Grind Size</a><span class="sep">·</span>
+        <a href="cherry.html">Coffee Cherry</a>
+        <span class="credit">Built for <b>Good Cup Coffee Academy</b>. Flavour wheel based on the SCA / World Coffee Research Coffee Taster's Flavor Wheel.</span>
       </div>
     </div>
   </section>
 
-  <div class="libbar">
-    <div class="librow">
-      <input type="text" id="saveName" placeholder="Name this wheel…" maxlength="40" autocomplete="off">
-      <button class="btn btn-ghost" id="saveBtn">Save</button>
-    </div>
-    <div class="librow">
-      <select id="loadSelect"><option value="">Saved wheels…</option></select>
-      <button class="btn btn-ghost" id="loadBtn">Load</button>
-      <button class="btn btn-ghost" id="delSavedBtn">Delete</button>
-      <button class="btn btn-ghost" id="resetBtn">Reset to SCA</button>
-    </div>
-  </div>
-  <div class="status" id="status"></div>
+  <!-- Lessons (lazy-loaded iframes) -->
+  <section id="panel-wheel"      class="view frame" role="tabpanel" aria-labelledby="tab-wheel"      tabindex="0"><iframe data-src="wheel.html"      title="Coffee Taster's Flavor Wheel" loading="lazy"></iframe></section>
+  <section id="panel-extraction" class="view frame" role="tabpanel" aria-labelledby="tab-extraction" tabindex="0"><iframe data-src="extraction.html" title="The Sequence of Extraction" loading="lazy"></iframe></section>
+  <section id="panel-grind"      class="view frame" role="tabpanel" aria-labelledby="tab-grind"      tabindex="0"><iframe data-src="grind.html"      title="Grind Size and Extraction" loading="lazy"></iframe></section>
+  <section id="panel-cherry"     class="view frame" role="tabpanel" aria-labelledby="tab-cherry"     tabindex="0"><iframe data-src="cherry.html"     title="Anatomy of a Coffee Cherry" loading="lazy"></iframe></section>
 </main>
 
-<footer>
-  Based on the <b>SCA / World Coffee Research Coffee Taster's Flavor Wheel</b>. Tap a wedge to dive in, tap the center to back out.
-  In <b>Edit</b> mode, build origin-specific descriptor sets and save them for cupping.
-</footer>
-
-<div id="tooltip"></div>
-
 <script>
-/* ---------- Default data: SCA / WCR Coffee Taster's Flavor Wheel ---------- */
-const DEFAULT_DATA = {name:"Flavor",children:[
-  {name:"Floral",children:[
-    {name:"Black Tea",info:"Dry, aromatic tea-leaf character with mild tannic qualities.",vs:"Less perfumed than the floral attributes."},
-    {name:"Floral",children:[
-      {name:"Chamomile",info:"Sweet, herbal, dried-flower character associated with chamomile tea.",vs:"More herbal than rose or jasmine."},
-      {name:"Rose",info:"Sweet, perfumed floral character associated with rose petals.",vs:"Heavier and more perfumed than jasmine."},
-      {name:"Jasmine",info:"Delicate, highly aromatic white-flower character.",vs:"Lighter and more fragrant than rose."}
-    ]}
-  ]},
-  {name:"Fruity",children:[
-    {name:"Berry",children:[
-      {name:"Blackberry",info:"Dark, ripe berry character with concentrated sweetness, moderate tartness, and a slightly wine-like quality.",vs:"Darker and heavier than raspberry."},
-      {name:"Raspberry",info:"Bright red berry character with clear tartness and fresh fruit sweetness.",vs:"Sharper and lighter than blackberry."},
-      {name:"Blueberry",info:"Sweet, aromatic dark-blue berry character with mild acidity.",vs:"Softer and less tart than raspberry."},
-      {name:"Strawberry",info:"Sweet, fragrant red-fruit character with mild acidity.",vs:"Sweeter and less sharp than raspberry."}
-    ]},
-    {name:"Dried Fruit",children:[
-      {name:"Raisin",info:"Concentrated dried-grape character with dark sweetness and mild fermented associations.",vs:"Sweeter and darker than fresh grape."},
-      {name:"Prune",info:"Dense dried-plum character with dark fruit sweetness.",vs:"Deeper and heavier than raisin."}
-    ]},
-    {name:"Other Fruit",children:[
-      {name:"Coconut",info:"Sweet, fatty, creamy tropical aroma associated with coconut flesh.",vs:"Less juicy and more lipid-like than other tropical fruit."},
-      {name:"Cherry",info:"Sweet-tart red stone-fruit character.",vs:"More rounded and less berry-like than raspberry."},
-      {name:"Pomegranate",info:"Bright, tart red-fruit character with mild astringency.",vs:"Sharper and more tannic than cherry."},
-      {name:"Pineapple",info:"Sweet, intensely aromatic tropical fruit character with pronounced acidity.",vs:"Brighter and sharper than mango."},
-      {name:"Grape",info:"Juicy, sweet fruit character with mild tartness and wine-like associations.",vs:"Fresher and lighter than raisin."},
-      {name:"Apple",info:"Crisp fruit character combining sweetness and refreshing acidity.",vs:"Less aromatic and softer than citrus."},
-      {name:"Peach",info:"Soft, sweet stone-fruit character with floral aromatic qualities.",vs:"More delicate and floral than mango."},
-      {name:"Pear",info:"Mild, clean fruit sweetness with delicate acidity.",vs:"Subtler and less aromatic than apple."}
-    ]},
-    {name:"Citrus Fruit",children:[
-      {name:"Grapefruit",info:"Bitter-tart citrus character with sharp acidity.",vs:"More bitter than orange or lemon."},
-      {name:"Orange",info:"Sweet, juicy citrus character with rounded acidity.",vs:"Sweeter and less sharp than lemon."},
-      {name:"Lemon",info:"Bright, sharp citrus acidity with fresh aromatic character.",vs:"More acidic and less sweet than orange."},
-      {name:"Lime",info:"Sharp green-citrus character with high acidity.",vs:"Greener and often more piercing than lemon."}
-    ]}
-  ]},
-  {name:"Sour / Fermented",children:[
-    {name:"Sour",children:[
-      {name:"Sour Aromatics",info:"General aromatic impression associated with sourness.",vs:"Broader than any specific acid."},
-      {name:"Acetic Acid",info:"Sharp, pungent acidity associated with vinegar.",vs:"Volatile and sharper than citric acid."},
-      {name:"Butyric Acid",info:"Pungent sour character associated with rancid butter or certain cheeses.",vs:"Heavier and more unpleasant than acetic."},
-      {name:"Isovaleric Acid",info:"Pungent sweaty, cheesy character.",vs:"More sweaty and animal-like than butyric."},
-      {name:"Citric Acid",info:"Clean, bright acidity associated with citrus fruit.",vs:"Cleaner and fresher than acetic acid."},
-      {name:"Malic Acid",info:"Crisp acidity associated with apples.",vs:"Rounder and longer-lasting than citric."}
-    ]},
-    {name:"Alcohol / Fermented",children:[
-      {name:"Winey",info:"Fruit-driven fermented character associated with wine.",vs:"Cleaner and fruitier than overripe."},
-      {name:"Whiskey"},
-      {name:"Fermented",info:"General character produced by microbial fermentation.",vs:"Broad category rather than a specific defect."},
-      {name:"Overripe",info:"Heavy, excessively ripe fruit character approaching decay.",vs:"Less clean than winey."}
-    ]}
-  ]},
-  {name:"Green / Vegetative",children:[
-    {name:"Olive Oil",info:"Fatty, green aromatic character associated with olive oil.",vs:"More oily than raw green notes."},
-    {name:"Raw",info:"Undeveloped green character associated with uncooked plant material.",vs:"Broad underdevelopment impression."},
-    {name:"Green / Vegetative",children:[
-      {name:"Under-ripe",info:"Green fruit character caused by insufficient ripeness.",vs:"Fruit-like but immature."},
-      {name:"Peapod",info:"Sweet, fresh green aroma associated with opened pea pods.",vs:"Sweeter than raw vegetables."},
-      {name:"Fresh",info:"Clean, recently cut plant character.",vs:"Brighter than cooked vegetative notes."},
-      {name:"Dark Green",info:"Dense leafy-green character.",vs:"Heavier than fresh green notes."},
-      {name:"Vegetative",info:"General plant or vegetable character.",vs:"Broad category."},
-      {name:"Hay-like",info:"Dry grass and straw character.",vs:"Drier than fresh vegetative notes."},
-      {name:"Herb-like",info:"Aromatic character associated with fresh or dried herbs.",vs:"More aromatic than hay."}
-    ]},
-    {name:"Beany",info:"Legume-like character associated with beans or peas.",vs:"More starchy than other green notes."}
-  ]},
-  {name:"Other",children:[
-    {name:"Papery / Musty",children:[
-      {name:"Stale",info:"Dry, aged character caused by loss of freshness.",vs:"Flatter than musty notes."},
-      {name:"Cardboard",info:"Dry paperboard character.",vs:"Heavier and duller than papery."},
-      {name:"Papery",info:"Dry paper-like aromatic character.",vs:"Lighter than cardboard."},
-      {name:"Woody",info:"Dry wood or timber character.",vs:"More structural and aromatic than paper."},
-      {name:"Moldy / Damp",info:"Damp, fungal, musty character.",vs:"Wetter than dusty."},
-      {name:"Musty / Dusty",info:"Dry musty character associated with dust.",vs:"Drier than moldy/damp."},
-      {name:"Musty / Earthy",info:"Damp soil-like mustiness.",vs:"More soil-driven than moldy/damp."},
-      {name:"Animalic",info:"Musky, savory character associated with animals.",vs:"Organic and musky rather than chemical."},
-      {name:"Meaty Brothy",info:"Savory character associated with cooked meat or broth.",vs:"More umami-like than animalic."},
-      {name:"Phenolic",info:"Chemical, smoky, medicinal aromatic character.",vs:"More chemical than fermented fruit notes."}
-    ]},
-    {name:"Chemical",children:[
-      {name:"Bitter",info:"Strong chemical-like bitter impression.",vs:"Primarily taste-driven."},
-      {name:"Salty",info:"Mineral or saline taste character.",vs:"Primarily taste-driven."},
-      {name:"Medicinal",info:"Chemical aromatic associated with medicine or antiseptic products.",vs:"Cleaner and sharper than petroleum."},
-      {name:"Petroleum",info:"Oily hydrocarbon-like character.",vs:"Heavier and more solvent-like than medicinal."},
-      {name:"Skunky",info:"Sulfurous character associated with skunk spray.",vs:"More sulfurous than petroleum."},
-      {name:"Rubber",info:"Character associated with heated or burned rubber.",vs:"More elastic/plastic-like than smoky."}
-    ]}
-  ]},
-  {name:"Roasted",children:[
-    {name:"Pipe Tobacco",info:"Sweet, aromatic cured-tobacco character.",vs:"Sweeter and more aromatic than tobacco."},
-    {name:"Tobacco",info:"Dry cured-leaf character.",vs:"Less sweet than pipe tobacco."},
-    {name:"Burnt",children:[
-      {name:"Acrid",info:"Harsh, irritating burnt aromatic character.",vs:"More aggressive than smoky."},
-      {name:"Ashy",info:"Dry character associated with combustion residue.",vs:"Drier and more mineral than smoky."},
-      {name:"Smoky",info:"Aromatic character associated with smoke.",vs:"Less harsh than acrid."},
-      {name:"Brown, Roast",info:"General brown-roasted coffee character.",vs:"Broader than the burnt attributes."}
-    ]},
-    {name:"Cereal",children:[
-      {name:"Grain",info:"Dry cereal or grain character.",vs:"Less sweet than malt."},
-      {name:"Malt",info:"Sweet, toasted cereal character associated with malted grain.",vs:"Sweeter than grain."}
-    ]}
-  ]},
-  {name:"Spices",children:[
-    {name:"Pungent",info:"Sharp aromatic sensation that may irritate the nose.",vs:"Physical intensity rather than a specific spice."},
-    {name:"Pepper",info:"Dry, sharp spice character associated with pepper.",vs:"Less sweet than brown spices."},
-    {name:"Brown Spice",children:[
-      {name:"Anise",info:"Sweet, licorice-like spice character.",vs:"Distinctly licorice-like."},
-      {name:"Nutmeg",info:"Warm, dry, woody spice character.",vs:"Less sweet than cinnamon."},
-      {name:"Cinnamon",info:"Sweet, warm woody-spice character.",vs:"Sweeter and more aromatic than nutmeg."},
-      {name:"Clove",info:"Strong, warm spice character with medicinal qualities.",vs:"More pungent and medicinal than cinnamon."}
-    ]}
-  ]},
-  {name:"Nutty / Cocoa",children:[
-    {name:"Nutty",children:[
-      {name:"Peanuts",info:"Sweet, roasted legume-nut character.",vs:"More earthy than almond."},
-      {name:"Hazelnut",info:"Sweet, rich roasted-nut character.",vs:"Rounder and sweeter than almond."},
-      {name:"Almond",info:"Mild, dry nut character.",vs:"Lighter and less rich than hazelnut."}
-    ]},
-    {name:"Cocoa",children:[
-      {name:"Chocolate",info:"Sweet cocoa character associated with chocolate.",vs:"Sweeter than dark chocolate."},
-      {name:"Dark Chocolate",info:"Deep cocoa character with pronounced bitterness and restrained sweetness.",vs:"More bitter and intense than chocolate."}
-    ]}
-  ]},
-  {name:"Sweet",children:[
-    {name:"Brown Sugar",children:[
-      {name:"Molasses",info:"Dense, dark sugar character with caramelized and mildly bitter qualities.",vs:"Darker and heavier than maple syrup."},
-      {name:"Maple Syrup",info:"Sweet aromatic character associated with concentrated maple syrup.",vs:"More aromatic and lighter than molasses."},
-      {name:"Caramelized",info:"Heated-sugar character with browned sweetness.",vs:"More cooked than raw sugar sweetness."},
-      {name:"Honey",info:"Floral, viscous, concentrated sweetness.",vs:"More floral than brown sugar."}
-    ]},
-    {name:"Vanilla",info:"Sweet aromatic character associated with vanilla.",vs:"Aroma-driven rather than sugar-like."},
-    {name:"Vanillin",info:"Distinct sweet vanilla-like aromatic character.",vs:"More singular and synthetic-feeling than vanilla."},
-    {name:"Overall Sweet",info:"General perception of sweetness without a specific source association.",vs:"Broad sweetness category."},
-    {name:"Sweet Aromatics",info:"Aromas that create an impression of sweetness.",vs:"Aromatic rather than gustatory."}
-  ]}
-]};
-
-/* family base colors — echo the physical wheel, tuned warm for Good Cup */
-const FAMILY_COLORS = {
-  "Floral":"#C25E93",
-  "Fruity":"#C33A2E",
-  "Sour / Fermented":"#B9992B",
-  "Green / Vegetative":"#4F8B57",
-  "Other":"#8C9AA0",
-  "Roasted":"#6E4526",
-  "Spices":"#B3543A",
-  "Nutty / Cocoa":"#A6743E",
-  "Sweet":"#E0952F"
-};
-
-/* ---------- State ---------- */
-let data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-let editing = false;
-let focusPath = [];      // path of names to the focused (zoomed) node
-let selectedPath = [];   // path of names to the selected node (panel)
-let root, nodesById;
-
-const WORKING_KEY = "flavorwheel:working";
-const SAVE_PREFIX = "flavorwheel:saved:";
-
-/* storage: window.storage where available (Claude artifacts), localStorage otherwise (GitHub Pages) */
-const store = window.storage || {
-  async get(key){ const v = localStorage.getItem(key); return v==null ? null : {key, value:v}; },
-  async set(key, value){ localStorage.setItem(key, value); return {key, value}; },
-  async delete(key){ localStorage.removeItem(key); return true; },
-  async list(prefix){
-    const keys=[];
-    for(let i=0;i<localStorage.length;i++){
-      const k=localStorage.key(i);
-      if(!prefix || k.startsWith(prefix)) keys.push(k);
-    }
-    return {keys:keys.sort()};
-  }
-};
-
-/* ---------- Geometry ---------- */
-function dims(){
-  // fill the phone width; on short/landscape viewports let height cap it instead
-  const vw = window.innerWidth || document.documentElement.clientWidth || 360;
-  const vh = window.innerHeight || document.documentElement.clientHeight || 640;
-  const w = Math.max(280, Math.min(vw - 16, Math.max(300, vh - 230), 660));
-  return {size:w, pad:10};
-}
-
-const svg = d3.select("#wheel");
-let gArcs, gLabels, gCenter, arc, radius, size, ry;
-
-/* build hierarchy + partition, preserving focus/selection by name-path */
-function compute(){
-  root = d3.hierarchy(data)
-    .sum(d => (d.children && d.children.length) ? 0 : 1)
-    .sort((a,b)=> (b.value - a.value) || d3.ascending(a.data.name,b.data.name));
-  d3.partition().size([2*Math.PI, root.height + 1])(root);
-  // pull every leaf out to the rim so its label gets the full radial run
-  root.each(d => { if(!d.children || !d.children.length) d.y1 = root.height + 1; });
-  root.each(d => d.current = d);
-
-  // assign stable path + family color
-  root.each(d=>{
-    d.path = d.ancestors().map(n=>n.data.name).reverse().slice(1); // exclude root name
-    const fam = d.depth===0 ? null : d.ancestors().map(n=>n.data.name).reverse()[1];
-    d.family = fam;
-  });
-}
-
-function nodeByPath(pathArr){
-  let n = root;
-  for(const name of pathArr){
-    if(!n.children) return n;
-    const nxt = n.children.find(c=>c.data.name===name);
-    if(!nxt) return n;
-    n = nxt;
-  }
-  return n;
-}
-
-function familyColor(d){
-  if(d.depth===0) return "var(--robusta)";
-  const base = d3.color(FAMILY_COLORS[d.family] || "#8C7A6A");
-  // lighten with depth so outer rings read lighter
-  const steps = Math.max(0, d.depth-1);
-  let c = base;
-  for(let i=0;i<steps;i++){ c = c.brighter(0.42); }
-  return c.formatHex();
-}
-
-/* ---------- Render ---------- */
-function render(){
-  compute();
-  const D = dims(); size = D.size; radius = size/2 - D.pad;
-  buildRadial();
-  svg.attr("viewBox",[0,0,size,size]).attr("width",size).attr("height",size);
-  svg.selectAll("*").remove();
-
-  const g = svg.append("g").attr("transform",`translate(${size/2},${size/2})`);
-  gArcs = g.append("g");
-  gLabels = g.append("g").attr("pointer-events","none");
-  gCenter = g.append("g");
-
-  arc = d3.arc()
-    .startAngle(d=>d.x0)
-    .endAngle(d=>d.x1)
-    .padAngle(d=>Math.min((d.x1-d.x0)/2,0.005))
-    .padRadius(radius*1.5)
-    .innerRadius(d=>ry(d.y0))
-    .outerRadius(d=>Math.max(ry(d.y0), ry(d.y1)-1));
-
-  // set current = focus-relative coords
-  const focusNode = nodeByPath(focusPath);
-  applyFocusCoords(focusNode);
-
-  const paths = gArcs.selectAll("path")
-    .data(root.descendants().filter(d=>d.depth), d=>d.path.join("›"))
-    .join("path")
-      .attr("fill",d=>familyColor(d))
-      .attr("fill-opacity",d=>arcVisible(d.current)? (d.children?0.92:0.72) : 0)
-      .attr("pointer-events",d=>arcVisible(d.current)?"auto":"none")
-      .attr("stroke","#F5F2ED").attr("stroke-width",1).attr("stroke-linejoin","round")
-      .attr("d",d=>arc(d.current))
-      .style("cursor","pointer");
-
-  paths.on("click",(e,d)=>{ e.stopPropagation(); onArcClick(d); })
-       .on("pointermove",(e,d)=>showTip(e,d))
-       .on("pointerleave",hideTip);
-
-  // fitted labels: shrink-to-fit, two-line wrap, radial orientation
-  gLabels.selectAll("text")
-    .data(root.descendants().filter(d=>d.depth), d=>d.path.join("›"))
-    .join("text")
-      .attr("class","arc-label")
-      .attr("text-anchor","middle")
-      .attr("fill",d=>labelColor(d))
-      .attr("font-weight",d=>d.depth===1?600:500)
-      .each(function(d){ renderLabel(this,d,d.current); });
-
-  // center
-  const hole = ry(1);
-  gCenter.append("circle")
-    .attr("r",Math.max(hole-2,14)).attr("fill","var(--card)")
-    .attr("stroke","var(--line)").attr("stroke-width",1)
-    .style("cursor","pointer")
-    .on("click",()=>{ if(focusPath.length) onArcClick(nodeByPath(focusPath.slice(0,-1))); });
-
-  const cl = gCenter.append("text").attr("class","center-label").attr("text-anchor","middle");
-  let title = focusPath.length ? focusNode.data.name : "Flavor";
-  let titleFS = Math.max(10, Math.min(16, hole*0.38));
-  if(title.length*0.56*titleFS > 2*hole-10){ title = "←"; titleFS = Math.max(14, hole*0.55); }
-  if(hole >= 46){
-    cl.append("tspan").attr("class","center-sub").attr("x",0).attr("y",-9).attr("font-size","7px")
-      .text(focusPath.length? "Tap to back out":"Coffee Taster's");
-    cl.append("tspan").attr("class","center-title").attr("x",0).attr("y",11)
-      .attr("font-size",titleFS+"px").text(title);
-  }else{
-    cl.append("tspan").attr("class","center-title").attr("x",0).attr("y",titleFS*0.34)
-      .attr("font-size",titleFS+"px").text(title);
-  }
-
-  updateBreadcrumb();
-  refreshPanel();
-}
-
-/* weighted radial scale: slim hole + inner rings, generous leaf ring */
-function buildRadial(){
-  const H = Math.max(1, root.height);
-  const weights=[];
-  for(let l=0;l<=H;l++){
-    if(l===0) weights.push(0.62);
-    else if(l===H) weights.push(1.5);
-    else if(l===1) weights.push(1.15);
-    else weights.push(1.1);
-  }
-  const total = weights.reduce((a,b)=>a+b,0);
-  const bounds=[0];
-  weights.forEach(w=>bounds.push(bounds[bounds.length-1]+w));
-  ry = function(y){
-    y = Math.max(0, Math.min(H+1, y));
-    const l = Math.min(H, Math.floor(y));
-    return (bounds[l] + (y-l)*weights[l]) / total * radius;
+(function(){
+  var views = {
+    home:       document.getElementById('home'),
+    wheel:      document.getElementById('panel-wheel'),
+    extraction: document.getElementById('panel-extraction'),
+    grind:      document.getElementById('panel-grind'),
+    cherry:     document.getElementById('panel-cherry')
   };
-}
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var titles = {
+    home:'Good Cup Academy · Library',
+    wheel:'Flavor Wheel · Good Cup Academy',
+    extraction:'The Sequence of Extraction · Good Cup Academy',
+    grind:'Grind Size & Extraction · Good Cup Academy',
+    cherry:'Anatomy of a Coffee Cherry · Good Cup Academy'
+  };
 
-/* focus coordinate mapping (Bostock zoomable sunburst) */
-function applyFocusCoords(p){
-  root.each(d=>{
-    d.current = {
-      x0: Math.max(0, Math.min(1, (d.x0 - p.x0) / (p.x1 - p.x0))) * 2*Math.PI,
-      x1: Math.max(0, Math.min(1, (d.x1 - p.x0) / (p.x1 - p.x0))) * 2*Math.PI,
-      y0: Math.max(0, d.y0 - p.depth),
-      y1: Math.max(0, d.y1 - p.depth)
-    };
-  });
-}
-
-function arcVisible(c){ return c.y1<=(root.height+1) && c.y0>=1 && c.x1>c.x0; }
-
-function labelColor(d){
-  const c = d3.color(familyColor(d));
-  const lum = 0.299*c.r + 0.587*c.g + 0.114*c.b;
-  return lum>150 ? "#463629" : "#F5F2ED";
-}
-
-/* ---------- Label fitting engine ---------- */
-const CHAR_W = 0.54;   // avg char width as fraction of font size (DM Sans)
-const MIN_FS = 6.0;
-
-function splitTwo(name){
-  if(name.includes(" / ")){
-    const i = name.indexOf(" / ");
-    return [name.slice(0,i)+" /", name.slice(i+3)];
+  // respect reduced-motion for the looping hero animation
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var hv = document.querySelector('.hero-media video');
+    if(hv){ hv.removeAttribute('autoplay'); hv.removeAttribute('loop'); try{ hv.pause(); }catch(e){} }
   }
-  const words = name.split(" ");
-  if(words.length < 2) return null;
-  let best=null, bestScore=1e9;
-  for(let k=1;k<words.length;k++){
-    const a=words.slice(0,k).join(" "), b=words.slice(k).join(" ");
-    const s=Math.max(a.length,b.length);
-    if(s<bestScore){ bestScore=s; best=[a,b]; }
-  }
-  return best;
-}
 
-function layoutLabel(d,c){
-  if(!arcVisible(c)) return null;
-  const r0=ry(c.y0), r1=ry(c.y1);
-  const rmid=(r0+r1)/2;
-  const radialLen=(r1-r0)-4;
-  const arcW=(c.x1-c.x0)*rmid;
-  if(radialLen<10 || arcW<7.5) return null;
-
-  const name=d.data.name;
-  const isLeaf=!(d.children && d.children.length);
-  const base = d.depth===1 ? 10 : (isLeaf ? 8.4 : 9.2);
-
-  // 1) single line, shrinking
-  for(let f=base; f>=MIN_FS-0.01; f-=0.4){
-    if(name.length*CHAR_W*f<=radialLen && f+2<=arcW) return {lines:[name],fs:f,rmid};
-  }
-  // 2) two lines, shrinking
-  const two=splitTwo(name);
-  if(two){
-    const mx=Math.max(two[0].length,two[1].length);
-    for(let f=base; f>=MIN_FS-0.01; f-=0.4){
-      if(mx*CHAR_W*f<=radialLen && 2*f+3<=arcW) return {lines:two,fs:f,rmid};
-    }
-  }
-  // 3) last resort: smallest font with ellipsis
-  if(MIN_FS+2<=arcW){
-    const maxChars=Math.max(3,Math.floor(radialLen/(CHAR_W*MIN_FS))-1);
-    if(name.length>maxChars) return {lines:[name.slice(0,maxChars-1)+"…"],fs:MIN_FS,rmid};
-    return {lines:[name],fs:MIN_FS,rmid};
-  }
-  return null;
-}
-
-function renderLabel(el,d,c){
-  const sel=d3.select(el);
-  const L=layoutLabel(d,c);
-  if(!L){ sel.attr("fill-opacity",0).text(null); return; }
-  const a=(c.x0+c.x1)/2*180/Math.PI;
-  const flip=a>=180;
-  sel.attr("fill-opacity",1)
-     .attr("font-size",L.fs+"px")
-     .attr("transform",`rotate(${a-90}) translate(${L.rmid},0) rotate(${flip?180:0})`)
-     .text(null);
-  let lines=L.lines.slice();
-  if(flip && lines.length===2) lines.reverse();
-  if(lines.length===1){
-    sel.append("tspan").attr("x",0).attr("dy","0.33em").text(lines[0]);
-  }else{
-    sel.append("tspan").attr("x",0).attr("dy","-0.25em").text(lines[0]);
-    sel.append("tspan").attr("x",0).attr("dy","1.08em").text(lines[1]);
-  }
-}
-
-/* ---------- Interaction ---------- */
-function onArcClick(d){
-  if(!d || d.depth===undefined) return;
-  hideTip();
-  selectedPath = d.path.slice();
-  if(d.children && d.depth>=0){
-    focusPath = d.depth===0 ? [] : d.path.slice();
-    animateZoom(d);
-  }else{
-    // leaf: just select + highlight, no zoom
-    refreshPanel();
-    flashSelect(d);
-    // on phones the panel sits below the fold — bring it into view
-    if(window.innerWidth<600){
-      document.getElementById("panel").scrollIntoView({
-        behavior:prefersReduced()?"auto":"smooth", block:"nearest"
-      });
-    }
-  }
-  updateBreadcrumb();
-}
-
-function animateZoom(p){
-  const t = svg.transition().duration(prefersReduced()?0:600);
-  root.each(d=> d.target = {
-    x0: Math.max(0,Math.min(1,(d.x0-p.x0)/(p.x1-p.x0)))*2*Math.PI,
-    x1: Math.max(0,Math.min(1,(d.x1-p.x0)/(p.x1-p.x0)))*2*Math.PI,
-    y0: Math.max(0,d.y0-p.depth),
-    y1: Math.max(0,d.y1-p.depth)
-  });
-
-  gArcs.selectAll("path").transition(t)
-    .tween("data",d=>{ const i=d3.interpolate(d.current,d.target); return t=>d.current=i(t); })
-    .attr("fill-opacity",d=>arcVisible(d.target)? (d.children?0.92:0.72):0)
-    .attr("pointer-events",d=>arcVisible(d.target)?"auto":"none")
-    .attrTween("d",d=>()=>arc(d.current));
-
-  gLabels.selectAll("text").transition(t).attr("fill-opacity",0);
-
-  // update center after transition
-  t.end().then(()=>render()).catch(()=>render());
-}
-
-function flashSelect(d){
-  gArcs.selectAll("path").attr("stroke-width",1).attr("stroke","#F5F2ED");
-  gArcs.selectAll("path").filter(n=>n===d)
-    .attr("stroke","var(--robusta)").attr("stroke-width",2.4);
-}
-
-function prefersReduced(){return window.matchMedia("(prefers-reduced-motion:reduce)").matches}
-
-/* ---------- Tooltip (hover only — on touch the panel carries the info) ---------- */
-const tip=document.getElementById("tooltip");
-function showTip(e,d){
-  if(e.pointerType==="touch") return;
-  const path=d.path.join(" › ");
-  tip.innerHTML = `<b>${escapeHtml(d.data.name)}</b>`+(d.path.length>1?`<br>${escapeHtml(path)}`:"");
-  tip.style.opacity=1;
-  const x=e.clientX, y=e.clientY;
-  tip.style.left=Math.min(x+12,window.innerWidth-tip.offsetWidth-8)+"px";
-  tip.style.top=Math.max(y-tip.offsetHeight-10,8)+"px";
-}
-function hideTip(){tip.style.opacity=0}
-
-/* ---------- Breadcrumb ---------- */
-function updateBreadcrumb(){
-  const bc=d3.select("#breadcrumb"); bc.html("");
-  const chain=[{name:"Flavor",path:[]}];
-  focusPath.forEach((n,i)=> chain.push({name:n,path:focusPath.slice(0,i+1)}));
-  chain.forEach((c,i)=>{
-    if(i>0) bc.append("span").attr("class","sep").text("›");
-    bc.append("span").attr("class","crumb"+(i===chain.length-1?" here":""))
-      .text(c.name)
-      .on("click",()=>{ const nd=nodeByPath(c.path); focusPath=c.path.slice(); selectedPath=c.path.slice(); animateZoom(nd); updateBreadcrumb(); });
-  });
-}
-
-/* ---------- Panel ---------- */
-function refreshPanel(){
-  const node = nodeByPath(selectedPath.length?selectedPath:focusPath);
-  const isRoot = node.depth===0;
-  d3.select("#selName").text(node.data.name);
-  d3.select("#selKind").text(isRoot?"Root":(node.children?`Group · depth ${node.depth}`:"Descriptor"));
-  d3.select("#selSwatch").style("background", isRoot?"var(--robusta)":familyColor(node));
-
-  const note=d3.select("#childNote");
-  const chips=d3.select("#chips"); chips.html("");
-  const descBox=d3.select("#descBox"); descBox.html("");
-
-  if(node.children && node.children.length){
-    note.style("display",null).text(`${node.children.length} ${node.children.length===1?"entry":"entries"} inside — tap to open:`);
-    node.children.forEach(ch=>{
-      chips.append("span").attr("class","chip").text(ch.data.name)
-        .on("click",()=>onArcClick(ch));
+  function activate(name){
+    if(!views[name]) name = 'home';
+    Object.keys(views).forEach(function(k){
+      var el = views[k], on = (k === name);
+      el.classList.toggle('active', on);
+      if(on){
+        var f = el.querySelector('iframe');
+        if(f && !f.getAttribute('src') && f.dataset.src) f.setAttribute('src', f.dataset.src);
+      }
     });
-  }else{
-    note.style("display","none").text("");
-    const info=node.data.info, vs=node.data.vs;
-    if(info || vs){
-      if(info) descBox.append("p").attr("class","info").text(info);
-      if(vs) descBox.append("p").attr("class","vs").html(`<b>Tells apart</b>${escapeHtml(vs)}`);
-    }else if(!isRoot){
-      descBox.append("p").attr("class","empty")
-        .text("Leaf descriptor — the finest level of the wheel. In Edit mode, add a description or branch it further.");
+    tabs.forEach(function(t){
+      var on = (t.dataset.view === name);
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    // on home no tab is selected — keep the first tab reachable by keyboard
+    if(name === 'home'){ tabs.forEach(function(t,i){ t.tabIndex = i === 0 ? 0 : -1; }); views.home.scrollTop = 0; }
+    document.title = titles[name] || titles.home;
+  }
+
+  function go(name){
+    if(name === 'home'){
+      // keep the bare URL clean when returning home
+      if(location.hash){ history.pushState('', document.title, location.pathname + location.search); }
+      activate('home');
+    }else{
+      if(('#'+name) === location.hash){ activate(name); } // same hash: re-activate manually
+      else { location.hash = name; }                      // else let hashchange drive it
     }
   }
 
-  d3.select("#renameInput").property("value", isRoot?"":node.data.name);
-  d3.select("#noteInput").property("value", isRoot?"":(node.data.info||""));
-  d3.select("#renameBtn").property("disabled",isRoot);
-  d3.select("#delBtn").property("disabled",isRoot);
-  d3.select("#noteBtn").property("disabled",isRoot);
-}
+  function fromHash(){ return (location.hash || '').replace('#','') || 'home'; }
 
-/* ---------- Editing ---------- */
-function currentDataNode(){
-  // walk the raw data object along selectedPath
-  const p = selectedPath.length?selectedPath:focusPath;
-  let n=data;
-  for(const name of p){
-    if(!n.children) break;
-    const nxt=n.children.find(c=>c.name===name);
-    if(!nxt) break; n=nxt;
-  }
-  return n;
-}
-function afterEdit(msg,warn){
-  saveWorking();
-  render();
-  setStatus(msg,warn);
-}
-d3.select("#addBtn").on("click",()=>{
-  const val=d3.select("#addInput").property("value").trim();
-  if(!val) return setStatus("Type a descriptor name first.",true);
-  const dn=currentDataNode();
-  if(!dn.children) dn.children=[];
-  if(dn.children.some(c=>c.name.toLowerCase()===val.toLowerCase())) return setStatus("That descriptor already exists here.",true);
-  dn.children.push({name:val});
-  d3.select("#addInput").property("value","");
-  // keep selection on the parent we just added into
-  afterEdit(`Added “${val}”.`);
-});
-d3.select("#renameInput").on("keydown",e=>{if(e.key==="Enter")d3.select("#renameBtn").node().click()});
-d3.select("#addInput").on("keydown",e=>{if(e.key==="Enter")d3.select("#addBtn").node().click()});
-d3.select("#renameBtn").on("click",()=>{
-  const val=d3.select("#renameInput").property("value").trim();
-  if(!val) return setStatus("Give it a name.",true);
-  const dn=currentDataNode();
-  if(dn===data) return;
-  dn.name=val;
-  selectedPath[selectedPath.length-1]=val;
-  if(focusPath.length && focusPath.length<=selectedPath.length){/* keep */}
-  afterEdit(`Renamed to “${val}”.`);
-});
-d3.select("#delBtn").on("click",()=>{
-  const p=selectedPath.length?selectedPath:focusPath;
-  if(!p.length) return;
-  const name=p[p.length-1];
-  // find parent in raw data
-  let parent=data;
-  for(let i=0;i<p.length-1;i++){ parent=parent.children.find(c=>c.name===p[i]); }
-  const idx=parent.children.findIndex(c=>c.name===name);
-  if(idx>=0) parent.children.splice(idx,1);
-  if(parent.children.length===0) delete parent.children;
-  // move selection/focus up to parent
-  selectedPath=p.slice(0,-1);
-  if(focusPath.length && focusPath.length>=p.length && focusPath.slice(0,p.length).join("›")===p.join("›")){
-    focusPath=p.slice(0,-1);
-  }
-  afterEdit(`Deleted “${name}”.`);
-});
-d3.select("#noteInput").on("keydown",e=>{if(e.key==="Enter")d3.select("#noteBtn").node().click()});
-d3.select("#noteBtn").on("click",()=>{
-  const p=selectedPath.length?selectedPath:focusPath;
-  if(!p.length) return setStatus("Tap a descriptor first.",true);
-  const val=d3.select("#noteInput").property("value").trim();
-  const dn=currentDataNode();
-  if(dn===data) return;
-  if(val) dn.info=val; else delete dn.info;
-  afterEdit(val?"Saved description.":"Cleared description.");
-});
+  window.addEventListener('hashchange', function(){ activate(fromHash()); });
 
-/* ---------- Persistence ---------- */
-async function saveWorking(){
-  try{ await store.set(WORKING_KEY, JSON.stringify(data), false); }catch(e){}
-}
-async function loadWorking(){
-  try{ const r=await store.get(WORKING_KEY,false); if(r&&r.value){ data=JSON.parse(r.value); return true; } }
-  catch(e){}
-  return false;
-}
-async function refreshSavedList(){
-  const sel=d3.select("#loadSelect");
-  try{
-    const r=await store.list(SAVE_PREFIX,false);
-    const keys=(r&&r.keys)?r.keys:[];
-    sel.selectAll("option").remove();
-    sel.append("option").attr("value","").text(keys.length?"Saved wheels…":"No saved wheels yet");
-    keys.forEach(k=>{
-      const nm=k.slice(SAVE_PREFIX.length);
-      sel.append("option").attr("value",k).text(nm);
-    });
-  }catch(e){}
-}
-d3.select("#saveBtn").on("click",async ()=>{
-  let nm=d3.select("#saveName").property("value").trim();
-  if(!nm) return setStatus("Name the wheel before saving.",true);
-  const key=SAVE_PREFIX+nm.replace(/[^\w\- ]/g,"").slice(0,40);
-  try{
-    await store.set(key, JSON.stringify(data), false);
-    d3.select("#saveName").property("value","");
-    await refreshSavedList();
-    setStatus(`Saved “${nm}”.`);
-  }catch(e){ setStatus("Could not save.",true); }
-});
-d3.select("#loadBtn").on("click",async ()=>{
-  const key=d3.select("#loadSelect").property("value");
-  if(!key) return setStatus("Pick a saved wheel first.",true);
-  try{
-    const r=await store.get(key,false);
-    if(r&&r.value){ data=JSON.parse(r.value); focusPath=[];selectedPath=[]; await saveWorking(); render(); setStatus(`Loaded “${key.slice(SAVE_PREFIX.length)}”.`); }
-  }catch(e){ setStatus("Could not load.",true); }
-});
-d3.select("#delSavedBtn").on("click",async ()=>{
-  const key=d3.select("#loadSelect").property("value");
-  if(!key) return setStatus("Pick a saved wheel to delete.",true);
-  try{ await store.delete(key,false); await refreshSavedList(); setStatus("Deleted saved wheel."); }
-  catch(e){ setStatus("Could not delete.",true); }
-});
-d3.select("#resetBtn").on("click",async ()=>{
-  data=JSON.parse(JSON.stringify(DEFAULT_DATA));
-  focusPath=[];selectedPath=[];
-  await saveWorking(); render(); setStatus("Reset to the SCA / WCR wheel.");
-});
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ go(t.dataset.view); }); });
+  document.getElementById('homeBtn').addEventListener('click', function(){ go('home'); });
+  Array.prototype.slice.call(document.querySelectorAll('[data-goto]')).forEach(function(el){
+    el.addEventListener('click', function(){ go(el.dataset.goto); });
+  });
 
-let statusTimer;
-function setStatus(msg,warn){
-  const s=d3.select("#status").text(msg).classed("warn",!!warn);
-  clearTimeout(statusTimer);
-  statusTimer=setTimeout(()=>s.text(""),3200);
-}
+  // roving-tabindex keyboard nav across the tab strip
+  document.querySelector('[role="tablist"]').addEventListener('keydown', function(e){
+    var i = tabs.indexOf(document.activeElement); if(i < 0) return;
+    var j = i;
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % tabs.length;
+    else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
+    else if(e.key === 'Home') j = 0;
+    else if(e.key === 'End') j = tabs.length - 1;
+    else return;
+    e.preventDefault(); tabs[j].focus(); go(tabs[j].dataset.view);
+  });
 
-/* ---------- Mode ---------- */
-function setMode(edit){
-  editing=edit;
-  document.body.classList.toggle("editing",edit);
-  d3.select("#mExplore").classed("on",!edit).attr("aria-selected",!edit);
-  d3.select("#mEdit").classed("on",edit).attr("aria-selected",edit);
-  setStatus(edit?"Edit mode — tap a wedge, then add, rename, or delete.":"Explore mode.");
-}
-d3.select("#mExplore").on("click",()=>setMode(false));
-d3.select("#mEdit").on("click",()=>setMode(true));
-
-/* ---------- Utils ---------- */
-function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-
-let resizeTimer;
-window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,180)});
-
-/* ---------- Boot ---------- */
-(async function init(){
-  await loadWorking();
-  render();
-  await refreshSavedList();
+  activate(fromHash());
 })();
 </script>
 </body>

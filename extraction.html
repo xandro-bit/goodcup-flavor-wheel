@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sequence of Extraction — Good Cup Coffee Academy</title>
+<style>
+  :root{
+    --robusta:#46362B;
+    --robusta-soft:#6B5647;
+    --crema:#EDE9E4;
+    --paper:#FBF9F6;
+    --line:#D9D0C6;
+    --acid:#17A398;
+    --acid2:#6DBE45;
+    --sweet:#F5B21F;
+    --carb:#EF8C2A;
+    --lipid:#9A6A44;
+    --bitter:#E4402E;
+    --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);
+    color:var(--robusta);
+    background:var(--crema);
+    line-height:1.6;
+    padding:clamp(20px,4vw,56px);
+  }
+  .wrap{max-width:920px;margin:0 auto}
+
+  .eyebrow{
+    font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--robusta-soft);margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(30px,6vw,52px);font-weight:800;line-height:1.04;
+    letter-spacing:-.02em;margin-bottom:16px;
+  }
+  .thesis{
+    font-size:clamp(16px,2.4vw,20px);color:var(--robusta-soft);
+    max-width:60ch;margin-bottom:clamp(28px,5vw,48px);
+  }
+
+  .panel{
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    padding:clamp(18px,3vw,30px);margin-bottom:28px;
+  }
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px 20px;margin-bottom:16px}
+  .legend span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--robusta)}
+  .legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+
+  .chartbox{position:relative;width:100%}
+  canvas{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize}
+
+  .control{display:flex;align-items:center;gap:14px;margin:20px 0 6px}
+  .control label{font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:6px;
+    background:linear-gradient(90deg,var(--acid),var(--acid2),var(--sweet),var(--carb),var(--bitter));
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--robusta);border:3px solid var(--paper);cursor:grab;
+    box-shadow:0 1px 4px rgba(70,54,43,.4);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px;height:22px;border-radius:50%;background:var(--robusta);
+    border:3px solid var(--paper);cursor:grab;
+  }
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(23,163,152,.4)}
+
+  .verdict{
+    margin-top:22px;padding:16px 18px;border-radius:12px;
+    border-left:5px solid var(--sweet);background:rgba(245,178,31,.10);
+    border-radius:0 12px 12px 0;
+  }
+  .verdict .ph{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  .verdict .txt{font-size:15px;color:var(--robusta)}
+
+  .taste{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin-top:20px}
+  .taste .row{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:10px}
+  .taste .name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--robusta-soft)}
+  .taste .track{height:9px;border-radius:5px;background:var(--crema);overflow:hidden}
+  .taste .fill{height:100%;width:0;border-radius:5px;transition:width .12s ease}
+
+  h2{font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+  .sub{color:var(--robusta-soft);margin-bottom:22px;font-size:15px}
+
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .card .bar{height:8px}
+  .card .body{padding:18px}
+  .card .num{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--robusta-soft);text-transform:uppercase}
+  .card h3{font-size:18px;font-weight:800;margin:2px 0 10px}
+  .card .cmp{font-size:13px;color:var(--robusta-soft);margin-bottom:12px}
+  .card .attr{font-size:15px;font-weight:700}
+
+  .close{margin:30px 0 10px;font-size:clamp(15px,2.2vw,18px);max-width:64ch;color:var(--robusta)}
+  .close strong{font-weight:800}
+
+  footer{display:flex;align-items:center;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+  footer .mark{width:34px;height:34px;flex:none}
+  footer .fname{font-size:13px;font-weight:700}
+  footer .ftag{font-size:12px;color:var(--robusta-soft)}
+
+  .headmark{width:44px;height:44px;margin-bottom:18px}
+
+  @media(max-width:680px){
+    .phases{grid-template-columns:1fr}
+    .taste{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .taste .fill{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <svg class="headmark" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M12 40 a38 38 0 0 0 76 0 Z" fill="#46362B"/>
+    <path d="M26 26 a24 16 0 0 0 48 0 Z" fill="#46362B"/>
+  </svg>
+  <div class="eyebrow">Good Cup Coffee Academy · Extraction theory</div>
+  <h1>The sequence of extraction</h1>
+  <p class="thesis">Coffee doesn't give up its flavour all at once. Compounds leave the grounds in order of how easily they dissolve — salts and acids first, sweetness next, heavy and bitter compounds last. Brewing is the craft of stopping at the right moment in that sequence.</p>
+
+  <section class="panel">
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--acid)"></i>Acidity</span>
+      <span><i style="background:var(--sweet)"></i>Sweetness</span>
+      <span><i style="background:var(--lipid)"></i>Body / mouthfeel</span>
+      <span><i style="background:var(--bitter)"></i>Bitterness</span>
+    </div>
+
+    <div class="chartbox">
+      <canvas id="c" role="img" aria-label="Perceived taste over dwell time. Acidity peaks early then falls, sweetness peaks in the middle then falls, body builds and plateaus, and bitterness stays low early then climbs steeply. A draggable marker shows the resulting cup at each point."></canvas>
+    </div>
+
+    <div class="control">
+      <label for="s">Dwell time &amp; physical action</label>
+      <input type="range" id="s" min="0" max="1000" value="470" step="1" aria-label="Extraction stopping point">
+    </div>
+
+    <div class="verdict" id="v">
+      <div class="ph" id="vph">Phase 2 · The sweet spot</div>
+      <div class="txt" id="vtxt">Acidity and sweetness are in balance and bitterness is still low. This is the window to stop.</div>
+    </div>
+
+    <div class="taste">
+      <div class="row"><span class="name">Acidity</span><div class="track"><div class="fill" id="fA" style="background:var(--acid)"></div></div></div>
+      <div class="row"><span class="name">Sweetness</span><div class="track"><div class="fill" id="fS" style="background:var(--sweet)"></div></div></div>
+      <div class="row"><span class="name">Mouthfeel</span><div class="track"><div class="fill" id="fM" style="background:var(--lipid)"></div></div></div>
+      <div class="row"><span class="name">Bitterness</span><div class="track"><div class="fill" id="fB" style="background:var(--bitter)"></div></div></div>
+      <div class="row"><span class="name">Dryness</span><div class="track"><div class="fill" id="fD" style="background:#B8291B"></div></div></div>
+    </div>
+  </section>
+
+  <h2>The three phases in the cup</h2>
+  <p class="sub">Every brew moves through these in order. Under-extract and you stop in the first; over-extract and you fall into the third.</p>
+  <div class="phases">
+    <div class="card">
+      <div class="bar" style="background:linear-gradient(90deg,var(--acid),var(--acid2))"></div>
+      <div class="body">
+        <div class="num">Phase 01</div>
+        <h3>First</h3>
+        <div class="cmp">Salts, then acids — the smallest, most soluble compounds.</div>
+        <div class="attr" style="color:var(--acid)">Salt · acidity</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="bar" style="background:linear-gradient(90deg,var(--sweet),var(--carb))"></div>
+      <div class="body">
+        <div class="num">Phase 02</div>
+        <h3>Second</h3>
+        <div class="cmp">Sugars and the middle compounds — where balance lives.</div>
+        <div class="attr" style="color:var(--carb)">Sweetness</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="bar" style="background:linear-gradient(90deg,var(--bitter),#B8291B)"></div>
+      <div class="body">
+        <div class="num">Phase 03</div>
+        <h3>Third</h3>
+        <div class="cmp">Complex carbs, lipids, and slow bitter compounds that never stop.</div>
+        <div class="attr" style="color:var(--bitter)">Bitterness · dryness</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="close">The bitter and astringent compounds — chlorogenic acids, trigonelline — extract slowly but <strong>never stop climbing</strong>. That's why over-extraction always tastes bitter and drying: you haven't gained flavour, you've simply run out of the good compounds while the harsh ones keep coming. The whole craft is stopping while you're still in the second phase.</p>
+
+  <footer>
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M12 40 a38 38 0 0 0 76 0 Z" fill="#46362B"/>
+      <path d="M26 26 a24 16 0 0 0 48 0 Z" fill="#46362B"/>
+    </svg>
+    <div>
+      <div class="fname">Good Cup Coffee Academy</div>
+      <div class="ftag">Extraction sequence theory · brewing fundamentals</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+  var slider=document.getElementById('s');
+  var css=getComputedStyle(document.documentElement);
+  var COL={
+    acid:css.getPropertyValue('--acid').trim(),
+    sweet:css.getPropertyValue('--sweet').trim(),
+    carb:css.getPropertyValue('--carb').trim(),
+    lipid:css.getPropertyValue('--lipid').trim(),
+    bitter:css.getPropertyValue('--bitter').trim(),
+    robusta:css.getPropertyValue('--robusta').trim(),
+    soft:css.getPropertyValue('--robusta-soft').trim(),
+    line:css.getPropertyValue('--line').trim()
+  };
+  var pad={l:52,r:18,t:20,b:46};
+  var W=0,H=0,dpr=1;
+
+  function logistic(x,on,k){return 1/(1+Math.exp(-k*(x-on)));}
+  function gate(x){return 1-Math.exp(-16*x);}
+  function hump(x,ron,rk,fon,fk,cap){return cap*logistic(x,ron,rk)*(1-logistic(x,fon,fk));}
+  var curves=[
+    {key:'acid',  col:COL.acid,  f:function(x){return gate(x)*hump(x,0.05,20,0.42,5,1.15);}},
+    {key:'sweet', col:COL.sweet, f:function(x){return gate(x)*hump(x,0.26,10,0.70,7,1.18);}},
+    {key:'bitter',col:COL.bitter,f:function(x){return gate(x)*(0.03+0.90*logistic(x,0.62,8));}},
+    {key:'body',  col:COL.lipid, f:function(x){return gate(x)*0.85*logistic(x,0.42,6);}}
+  ];
+  function dryness(x){return gate(x)*0.92*logistic(x,0.78,9);}
+
+  function setup(){
+    var cssW=cv.parentNode.clientWidth;
+    var cssH=Math.max(240,Math.min(420,cssW*0.54));
+    dpr=window.devicePixelRatio||1;
+    cv.width=cssW*dpr;cv.height=cssH*dpr;
+    cv.style.height=cssH+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    W=cssW;H=cssH;
+  }
+  function px(x){return pad.l+x*(W-pad.l-pad.r);}
+  function py(y){return H-pad.b-y*(H-pad.t-pad.b);}
+
+  function draw(mx,reveal){
+    ctx.clearRect(0,0,W,H);
+    var bands=[[0,0.33,COL.acid],[0.33,0.66,COL.sweet],[0.66,1,COL.bitter]];
+    for(var b=0;b<3;b++){
+      var x0=px(bands[b][0]),x1=px(bands[b][1]);
+      var active=(mx>=bands[b][0]&&mx<bands[b][1])||(b===2&&mx>=0.66);
+      ctx.globalAlpha=active?0.16:0.06;
+      ctx.fillStyle=bands[b][2];
+      ctx.fillRect(x0,pad.t,x1-x0,H-pad.t-pad.b);
+    }
+    ctx.globalAlpha=1;
+
+    ctx.strokeStyle=COL.robusta;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+
+    ctx.fillStyle=COL.soft;ctx.font='600 12px '+"Arial,sans-serif";
+    ctx.save();ctx.translate(16,(pad.t+H-pad.b)/2);ctx.rotate(-Math.PI/2);
+    ctx.textAlign='center';ctx.fillText('Perceived intensity',0,0);ctx.restore();
+    ctx.textAlign='center';ctx.fillText('Dwell time  \u2192  physical action',(pad.l+W-pad.r)/2,H-12);
+
+    var lim=pad.l+reveal*(W-pad.l-pad.r);
+    for(var i=0;i<curves.length;i++){
+      var c=curves[i];ctx.strokeStyle=c.col;ctx.lineWidth=3;ctx.beginPath();
+      var started=false;
+      for(var s=0;s<=200;s++){
+        var x=s/200,X=px(x),Y=py(c.f(x));
+        if(X>lim)break;
+        if(!started){ctx.moveTo(X,Y);started=true;}else ctx.lineTo(X,Y);
+      }
+      ctx.stroke();
+    }
+
+    if(reveal>=1){
+      var X=px(mx);
+      ctx.strokeStyle=COL.robusta;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+      ctx.beginPath();ctx.moveTo(X,pad.t);ctx.lineTo(X,H-pad.b);ctx.stroke();ctx.setLineDash([]);
+      for(var j=0;j<curves.length;j++){
+        var Y=py(curves[j].f(mx));
+        ctx.fillStyle=curves[j].col;ctx.beginPath();ctx.arc(X,Y,5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#FBF9F6';ctx.beginPath();ctx.arc(X,Y,2,0,Math.PI*2);ctx.fill();
+      }
+    }
+  }
+
+  var vph=document.getElementById('vph'),vtxt=document.getElementById('vtxt'),vbox=document.getElementById('v');
+  var fA=document.getElementById('fA'),fS=document.getElementById('fS'),fM=document.getElementById('fM'),fB=document.getElementById('fB'),fD=document.getElementById('fD');
+  function pctw(v){return Math.round(Math.max(0,Math.min(1,v))*100)+'%';}
+
+  function readout(mx){
+    fA.style.width=pctw(curves[0].f(mx));
+    fS.style.width=pctw(curves[1].f(mx));
+    fB.style.width=pctw(curves[2].f(mx));
+    fM.style.width=pctw(curves[3].f(mx));
+    fD.style.width=pctw(dryness(mx));
+    var ph,txt,col;
+    if(mx<0.04){ph='The brew begins';txt='Water has just met the grounds \u2014 nothing has extracted yet. Every flavour starts from zero.';col=COL.soft;}
+    else if(mx<0.33){ph='Phase 1 \u00b7 Under-extracted';txt='Salts and acids come out first, so the cup is bright, sharp and a little sour. Sweetness hasn\u2019t arrived, body is thin, and bitterness is still almost absent.';col=COL.acid;}
+    else if(mx<0.66){ph='Phase 2 \u00b7 The sweet spot';txt='Sweetness peaks, acidity has softened into balance, body is building and bitterness is still low. This is the window to stop.';col=COL.sweet;}
+    else{ph='Phase 3 \u00b7 Over-extracted';txt='Bitterness climbs hard and drags acidity and sweetness down with it. Body turns heavy and the finish dries out \u2014 the good flavours are spent while the harsh ones keep coming.';col=COL.bitter;}
+    vph.textContent=ph;vtxt.textContent=txt;
+    vbox.style.borderLeftColor=col;
+    vbox.style.background='rgba('+hexToRgb(col)+',0.10)';
+  }
+  function hexToRgb(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)].join(',');}
+
+  function apply(mx){draw(mx,1);readout(mx);}
+
+  slider.addEventListener('input',function(){apply(+slider.value/1000);});
+
+  function fromEvent(e){
+    var rect=cv.getBoundingClientRect();
+    var cx=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+    var mx=(cx-pad.l)/(W-pad.l-pad.r);
+    mx=Math.max(0,Math.min(1,mx));
+    slider.value=Math.round(mx*1000);apply(mx);
+  }
+  var dragging=false;
+  cv.addEventListener('pointerdown',function(e){dragging=true;fromEvent(e);});
+  window.addEventListener('pointermove',function(e){if(dragging)fromEvent(e);});
+  window.addEventListener('pointerup',function(){dragging=false;});
+
+  function init(){
+    setup();
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var mx=+slider.value/1000;
+    if(reduce){apply(mx);return;}
+    var start=null;
+    function anim(ts){
+      if(start===null)start=ts;
+      var p=Math.min(1,(ts-start)/900);
+      draw(mx,p);
+      if(p<1)requestAnimationFrame(anim);else apply(mx);
+    }
+    requestAnimationFrame(anim);
+  }
+  var rt;
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){setup();apply(+slider.value/1000);},150);});
+  init();
+})();
+</script>
+</body>
+</html>
