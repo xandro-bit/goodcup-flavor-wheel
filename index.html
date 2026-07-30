@@ -67,13 +67,15 @@
   }
   .tabs{
     display:flex;gap:0;padding:3px;border:1px solid var(--line);border-radius:999px;
-    background:var(--card);width:100%;max-width:620px;
+    background:var(--card);width:100%;max-width:660px;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;
   }
+  .tabs::-webkit-scrollbar{display:none}
   .tabs button{
     flex:1;border:0;background:transparent;cursor:pointer;color:var(--muted);
     font-size:.8rem;font-weight:600;letter-spacing:.01em;line-height:1.1;
     padding:.5rem .4rem;border-radius:999px;transition:.18s;
-    min-height:38px;
+    min-height:38px;white-space:nowrap;
   }
   .tabs button:hover{color:var(--robusta)}
   .tabs button.on{background:var(--robusta);color:var(--crema);box-shadow:0 1px 3px rgba(70,54,43,.25)}
@@ -108,7 +110,7 @@
   .hero p{font-size:clamp(1rem,2.4vw,1.12rem);color:var(--robusta-soft);line-height:1.55;margin:0 auto}
 
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(.8rem,2vw,1.15rem)}
-  @media(min-width:860px){.cards{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:780px){.cards{grid-template-columns:repeat(3,1fr)}}
   .lesson{
     text-align:left;border:1px solid var(--line);border-radius:18px;background:var(--card);
     box-shadow:var(--shadow);cursor:pointer;overflow:hidden;
@@ -153,7 +155,8 @@
     .lesson .card-txt{min-width:0}
     .lesson h2{font-size:1.12rem;margin:.1rem 0 .3rem}
     .lesson .open{margin-top:.6rem}
-    .tabs button{font-size:.74rem;padding:.4rem .25rem;min-height:44px}
+    .tabs{justify-content:flex-start}
+    .tabs button{flex:0 0 auto;font-size:.78rem;padding:.55rem .8rem;min-height:44px}
     .brand .name{font-size:1rem}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -180,6 +183,7 @@
     <button role="tab" id="tab-extraction" aria-controls="panel-extraction" data-view="extraction">Extraction</button>
     <button role="tab" id="tab-grind"      aria-controls="panel-grind"      data-view="grind">Grind Size</button>
     <button role="tab" id="tab-cherry"     aria-controls="panel-cherry"     data-view="cherry">Coffee Cherry</button>
+    <button role="tab" id="tab-sas"        aria-controls="panel-sas"        data-view="sas">SAS Scale</button>
   </div>
 </nav>
 
@@ -263,6 +267,23 @@
             </span>
           </span>
         </button>
+
+        <button class="lesson" data-goto="sas">
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <rect x="6"  y="44" width="10" height="20" rx="3" fill="#C25A3F"/>
+            <rect x="22" y="24" width="10" height="40" rx="3" fill="#4F8B57"/>
+            <rect x="38" y="36" width="10" height="28" rx="3" fill="#C25A3F"/>
+            <rect x="54" y="30" width="10" height="34" rx="3" fill="#C25A3F"/>
+          </svg>
+          <span class="card-txt">
+            <span class="kicker">Sensory system</span>
+            <h2>SAS Intensity &amp; Finish</h2>
+            <p>Good Cup's cupping scorecard — rate acidity, sweetness, bitterness and weight 1–5, name the finish, and copy a repeatable SAS record.</p>
+            <span class="open">Open lesson
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </button>
       </div>
 
       <div class="home-foot">
@@ -270,7 +291,8 @@
         <a href="wheel.html">Flavor Wheel</a><span class="sep">·</span>
         <a href="extraction.html">Extraction Sequence</a><span class="sep">·</span>
         <a href="grind.html">Grind Size</a><span class="sep">·</span>
-        <a href="cherry.html">Coffee Cherry</a>
+        <a href="cherry.html">Coffee Cherry</a><span class="sep">·</span>
+        <a href="sas.html">SAS Scale</a>
         <span class="credit">Built for <b>Good Cup Coffee Academy</b>. Flavour wheel based on the SCA / World Coffee Research Coffee Taster's Flavor Wheel.</span>
       </div>
     </div>
@@ -281,6 +303,7 @@
   <section id="panel-extraction" class="view frame" role="tabpanel" aria-labelledby="tab-extraction" tabindex="0"><iframe data-src="extraction.html" title="The Sequence of Extraction" loading="lazy"></iframe></section>
   <section id="panel-grind"      class="view frame" role="tabpanel" aria-labelledby="tab-grind"      tabindex="0"><iframe data-src="grind.html"      title="Grind Size and Extraction" loading="lazy"></iframe></section>
   <section id="panel-cherry"     class="view frame" role="tabpanel" aria-labelledby="tab-cherry"     tabindex="0"><iframe data-src="cherry.html"     title="Anatomy of a Coffee Cherry" loading="lazy"></iframe></section>
+  <section id="panel-sas"        class="view frame" role="tabpanel" aria-labelledby="tab-sas"        tabindex="0"><iframe data-src="sas.html"        title="SAS Intensity and Finish" loading="lazy"></iframe></section>
 </main>
 
 <script>
@@ -290,16 +313,25 @@
     wheel:      document.getElementById('panel-wheel'),
     extraction: document.getElementById('panel-extraction'),
     grind:      document.getElementById('panel-grind'),
-    cherry:     document.getElementById('panel-cherry')
+    cherry:     document.getElementById('panel-cherry'),
+    sas:        document.getElementById('panel-sas')
   };
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var tabStrip = document.querySelector('.tabs');
   var titles = {
     home:'Good Cup Academy · Library',
     wheel:'Flavor Wheel · Good Cup Academy',
     extraction:'The Sequence of Extraction · Good Cup Academy',
     grind:'Grind Size & Extraction · Good Cup Academy',
-    cherry:'Anatomy of a Coffee Cherry · Good Cup Academy'
+    cherry:'Anatomy of a Coffee Cherry · Good Cup Academy',
+    sas:'SAS Intensity & Finish · Good Cup Academy'
   };
+  // keep the active tab centered in the horizontally-scrollable strip (mobile)
+  function centerActiveTab(){
+    var at = tabStrip.querySelector('.on');
+    if(!at || tabStrip.scrollWidth <= tabStrip.clientWidth) return;
+    tabStrip.scrollLeft = at.offsetLeft - (tabStrip.clientWidth - at.offsetWidth)/2;
+  }
 
   var heroVid = document.querySelector('.hero-media video');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -330,6 +362,7 @@
     });
     // on home no tab is selected — keep the first tab reachable by keyboard
     if(name === 'home'){ tabs.forEach(function(t,i){ t.tabIndex = i === 0 ? 0 : -1; }); views.home.scrollTop = 0; }
+    else { centerActiveTab(); }
     tuneHeroVideo(name);
     document.title = titles[name] || titles.home;
   }
